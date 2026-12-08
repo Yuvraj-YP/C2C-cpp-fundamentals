@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C2C · Unit 02 (Topic 2.1): if-else Ladders & Boundary Traps</title>
+<style>
+:root{
+  --bg:#f8f9fa;
+  --paper:#ffffff;
+  --ink:#0b0f17;
+  --muted:#334155;
+  --border:#0b0f17;
+  --shadow:4px 4px 0 #0b0f17;
+  --shadow-lg:7px 7px 0 #0b0f17;
+  --c-seq:#dbeafe;
+  --c-adp:#fef3c7;
+  --c-asc:#dcfce7;
+  --c-uno:#ede9fe;
+  --c-sky:#e0f2fe;
+  --c-red:#fee2e2;
+  --c-slate:#f1f5f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+.topbar{
+  height:60px;padding:0 18px;background:var(--paper);
+  border-bottom:3px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.brand{font-weight:900;letter-spacing:.06em;font-size:14px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.brand-badge{background:#0b0f17;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px}
+.top-right{display:flex;align-items:center;gap:10px}
+.key-hint{
+  font-size:12px;font-weight:800;color:var(--muted);background:var(--c-slate);
+  border:2px solid var(--border);padding:4px 10px;border-radius:8px
+}
+.page-pill{
+  background:var(--c-adp);border:2.5px solid var(--border);box-shadow:3px 3px 0 var(--border);
+  padding:4px 12px;border-radius:8px;font-weight:800;font-size:13px;white-space:nowrap
+}
+.progress-track{height:6px;background:#e2e8f0;border-bottom:2px solid var(--border)}
+.progress-fill{height:100%;width:0;background:#0b0f17;transition:width .25s ease}
+
+.stage{
+  height:calc(100dvh - 66px);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px 82px;position:relative
+}
+.slide{
+  display:none;width:min(100%,1100px);max-height:100%;overflow-y:auto;
+  background:var(--paper);border:3px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow-lg);padding:clamp(18px,2.8vw,34px);
+  -webkit-overflow-scrolling:touch
+}
+.slide.active{display:block;animation:pop .18s ease}
+@keyframes pop{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.eyebrow{
+  display:inline-block;background:#0b0f17;color:#fff;font-size:11px;
+  font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;margin-bottom:8px
+}
+.h1{font-size:clamp(24px,3.4vw,38px);line-height:1.12;margin:4px 0 8px;font-weight:900;letter-spacing:-.025em}
+.sub{font-size:15px;color:var(--muted);margin:0 0 14px;font-weight:600}
+
+/* Flowchart Taxonomy Styles */
+.flow-wrap{display:flex;flex-direction:column;align-items:center;margin:10px 0 6px}
+.flow-root{
+  background:#0b0f17;color:#fff;border:3px solid var(--border);
+  padding:10px 28px;border-radius:12px;font-weight:900;font-size:17px;
+  letter-spacing:.06em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.flow-stem{width:3px;height:18px;background:var(--border)}
+.flow-bar{width:76%;height:3px;background:var(--border);position:relative}
+.flow-cols{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%
+}
+.flow-col{display:flex;flex-direction:column;align-items:center}
+.flow-drop{width:3px;height:16px;background:var(--border)}
+.pillar-node{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  padding:10px;text-align:center;font-weight:900;font-size:14.5px;
+  letter-spacing:.04em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.leaf-box{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  background:#fff;padding:11px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:8px
+}
+.leaf-item{
+  border:2.5px solid var(--border);border-radius:8px;padding:8px 10px;
+  font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:13px;
+  text-align:center;cursor:pointer;transition:transform .1s
+}
+.leaf-item:hover{transform:translate(-1px,-1px)}
+.leaf-item small{display:block;font-family:system-ui,sans-serif;font-size:11px;font-weight:700;color:var(--muted)}
+
+.bg-seq{background:var(--c-seq)}
+.bg-adp{background:var(--c-adp)}
+.bg-asc{background:var(--c-asc)}
+.bg-uno{background:var(--c-uno)}
+.bg-sky{background:var(--c-sky)}
+.bg-red{background:var(--c-red)}
+.bg-slate{background:var(--c-slate)}
+
+/* Technical Spec Grid */
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.b-card{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  box-shadow:var(--shadow);background:var(--paper);min-width:0
+}
+.b-card h3{margin:0 0 8px;font-size:15.5px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.spec-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.spec-table td{padding:7px 8px;border-bottom:2px solid #e2e8f0;vertical-align:top}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table td:first-child{font-weight:900;width:36%;color:var(--ink);white-space:nowrap}
+
+.code{
+  background:#0f172a;color:#f8fafc;border:3px solid var(--border);
+  padding:12px 14px;border-radius:12px;overflow-x:auto;
+  font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:0
+}
+.code .c{color:#94a3b8}.code .k{color:#7dd3fc}.code .s{color:#86efac}.code .e{color:#fca5a5}
+
+/* Possible vs Not Possible */
+.pn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pn-box{
+  border:3px solid var(--border);border-radius:12px;padding:11px 14px;
+  box-shadow:3px 3px 0 var(--border)
+}
+.pn-box.yes{background:var(--c-asc)}
+.pn-box.no{background:var(--c-red)}
+.pn-title{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.pn-box ul{margin:0;padding-left:18px;font-size:13.5px;font-weight:600}
+.pn-box li{margin-bottom:3px}
+
+/* Overview Table */
+.tbl-wrap{width:100%;overflow-x:auto;border:3px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin-top:10px}
+table.master{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;background:#fff}
+table.master th,table.master td{border-bottom:2px solid var(--border);border-right:2px solid var(--border);padding:9px 11px;text-align:left}
+table.master th:last-child,table.master td:last-child{border-right:none}
+table.master tr:last-child td{border-bottom:none}
+table.master th{background:#0b0f17;color:#fff;font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+
+/* Interactive Ladder Simulator */
+.sim-box{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  background:var(--c-slate);box-shadow:var(--shadow);margin-top:10px
+}
+.sim-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.sim-input{
+  border:2.5px solid var(--border);border-radius:8px;padding:6px 10px;
+  font:800 15px ui-monospace,Consolas,monospace;width:110px;background:#fff
+}
+.btn{
+  border:2.5px solid var(--border);background:#fff;color:var(--ink);
+  padding:6px 12px;border-radius:8px;font-weight:800;font-size:13px;
+  cursor:pointer;box-shadow:3px 3px 0 var(--border)
+}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
+.branch-step{
+  padding:8px 12px;border:2px solid var(--border);border-radius:8px;
+  background:#fff;margin-bottom:6px;font-family:ui-monospace,Consolas,monospace;
+  font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center
+}
+.branch-step.hit{background:var(--c-asc);border-width:3px}
+.branch-step.miss{background:var(--c-red);opacity:.82}
+.branch-step.skip{background:#f8fafc;color:#64748b;border-style:dashed}
+
+/* Jump Toast & Nav */
+.jump-toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#0b0f17;color:#fff;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  padding:8px 18px;border-radius:10px;font-weight:900;font-size:14px;
+  letter-spacing:.05em;z-index:100;display:none
+}
+.jump-toast.show{display:block}
+.nav-btn{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:48px;height:48px;border-radius:12px;border:3px solid var(--border);
+  background:#fff;box-shadow:var(--shadow);font-size:26px;font-weight:900;
+  cursor:pointer;color:var(--ink);display:grid;place-items:center;z-index:20
+}
+.nav-btn:hover{background:var(--c-adp)}
+#prevBtn{left:18px}#nextBtn{right:18px}
+.footer-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-top:14px;padding-top:10px;border-top:2px solid #e2e8f0;
+  font-size:12.5px;font-weight:700;color:var(--muted)
+}
+code.in{background:var(--c-slate);border:1.5px solid var(--border);padding:1px 6px;border-radius:5px;font:12.5px ui-monospace,Consolas,monospace;font-weight:700}
+
+@media(max-width:860px){
+  .flow-bar{display:none}
+  .flow-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid{grid-template-columns:1fr}
+  .key-hint{display:none}
+}
+@media(max-width:680px){
+  .topbar{height:56px;padding:0 12px}
+  .brand{font-size:12px}
+  .stage{height:calc(100dvh - 62px);padding:10px 10px 66px;align-items:stretch}
+  .slide{padding:16px 14px;border-radius:14px}
+  .flow-cols,.pn-grid{grid-template-columns:1fr}
+  .nav-btn{top:auto;bottom:10px;transform:none;width:46px;height:44px;font-size:22px}
+  #prevBtn{left:14px}#nextBtn{right:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-badge">C2C</span> UNIT 02 · TOPIC 2.1: IF-ELSE LADDERS</div>
+  <div class="top-right">
+    <span class="key-hint">Keys: 1–7 to jump</span>
+    <div class="page-pill" id="topCounter">01 / 07 · ROADMAP</div>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+<div class="jump-toast" id="jumpToast">Slide</div>
+
+<main class="stage">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous slide">‹</button>
+  <button class="nav-btn" id="nextBtn" aria-label="Next slide">›</button>
+
+  <!-- SLIDE 01: TOPIC 2.1 EXECUTION FLOWCHART -->
+  <section class="slide active" data-title="LADDER FLOW">
+    <div class="eyebrow">01 · Unit 02 · Topic 2.1 (Session 06)</div>
+    <h1 class="h1">if-else Ladders: Condition Ordering &amp; Boundary Traps</h1>
+    <p class="sub">An <code class="in">if-else if-else</code> ladder evaluates conditions strictly from <b>top to bottom</b> and executes <b>only the first true branch</b>—skipping everything below it.</p>
+
+    <div class="flow-wrap">
+      <div class="flow-root">TOP-DOWN LADDER EXECUTION</div>
+      <div class="flow-stem"></div>
+      <div class="flow-bar"></div>
+      <div class="flow-cols">
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-seq">1. Single if / else</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-seq" onclick="go(1)">Binary Fork<small>Two mutually exclusive paths</small></div>
+            <div class="leaf-item bg-seq" onclick="go(1)">Braces { } Rule<small>Prevent dangling-else bugs</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-adp">2. Ladder Order</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-adp" onclick="go(2)">Strict &rarr; Broad<small>Check &gt;= 90 before &gt;= 60</small></div>
+            <div class="leaf-item bg-adp" onclick="go(3)">Interactive Trace<small>Test live marks on ladder</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-red">3. Classic Traps</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-red" onclick="go(4)">= vs == &amp; ;<small>Assignment &amp; empty body bugs</small></div>
+            <div class="leaf-item bg-red" onclick="go(4)">10 &lt; x &lt; 20<small>Chained comparison trap</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-asc">4. Boundaries</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-asc" onclick="go(5)">&lt; vs &lt;= Edge<small>Exact threshold testing</small></div>
+            <div class="leaf-item bg-asc" onclick="go(6)">4 Practice Tasks<small>Blank-screen drills for today</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ What We Will Master Today (Day 1 of 4 in Unit 02)</div>
+        <ul>
+          <li>How C++ evaluates <code class="in">if</code>, <code class="in">else if</code>, and <code class="in">else</code> chains and why the <b>first match wins</b>.</li>
+          <li>Ordering thresholds from strictest to broadest and testing exact boundary values (<code class="in">&lt;</code> vs <code class="in">&lt;=</code>).</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Coming in Next Sessions of Unit 02</div>
+        <ul>
+          <li><b>Day 2 (Session 07):</b> Logical operators (<code class="in">&amp;&amp;</code>, <code class="in">||</code>, <code class="in">!</code>) &amp; flat Guard Clauses.</li>
+          <li><b>Day 3 (Session 08):</b> <code class="in">switch</code> statements &amp; <b>Day 4 (Session 09):</b> Blank-Screen Lab.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Press keys 1–7 to jump directly to any slide</span>
+      <span>Slide 01 / 07</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: SINGLE IF-ELSE & BRACE DISCIPLINE -->
+  <section class="slide" data-title="IF-ELSE ANATOMY">
+    <div class="eyebrow">02 · Core Syntax &amp; Scope</div>
+    <h1 class="h1">Anatomy of <code class="in">if</code> &amp; <code class="in">if-else</code></h1>
+    <p class="sub">Any expression inside <code class="in">if (...)</code> is converted to <code class="in">bool</code>: <code class="in">0</code> is <code class="in">false</code>, and <b>any non-zero number</b> is <code class="in">true</code>.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-seq">
+        <h3>Execution Rules</h3>
+        <table class="spec-table">
+          <tr><td>Condition Type</td><td>Evaluates to <code class="in">true</code> (non-zero) or <code class="in">false</code> (<code class="in">0</code>)</td></tr>
+          <tr><td><code class="in">if</code> block</td><td>Runs only when condition is <code class="in">true</code></td></tr>
+          <tr><td><code class="in">else</code> block</td><td>Optional fallback; runs only when <code class="in">if</code> is <code class="in">false</code></td></tr>
+          <tr><td>Curly Braces <code class="in">{ }</code></td><td>Without <code class="in">{ }</code>, only the <b>very next 1 statement</b> belongs to <code class="in">if</code></td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Missing Braces Bug (Real Trap!)</h3>
+        <div class="code"><span class="k">int</span> score = 40;
+
+<span class="c">// BUG: Indentation fools humans, NOT the compiler!</span>
+<span class="k">if</span> (score &gt;= 50)
+    cout &lt;&lt; <span class="s">"Passed!
+"</span>;
+    cout &lt;&lt; <span class="s">"Certificate unlocked!
+"</span>; <span class="c">// ALWAYS RUNS!</span>
+
+<span class="c">// SAFE: Always wrap body in { }</span>
+<span class="k">if</span> (score &gt;= 50) {
+    cout &lt;&lt; <span class="s">"Passed!
+"</span>;
+    cout &lt;&lt; <span class="s">"Certificate unlocked!
+"</span>;
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Blank-Screen Habit</div>
+        <ul>
+          <li>Always write <code class="in">if (cond) { }</code> with braces immediately—even for a single <code class="in">cout</code> line.</li>
+          <li>An <code class="in">else</code> always binds to the nearest unmatched <code class="in">if</code> above it.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Forbidden Syntax</div>
+        <ul>
+          <li>Putting an <code class="in">else</code> without a preceding <code class="in">if</code>, or placing statements between <code class="in">}</code> and <code class="in">else</code>.</li>
+          <li>Omitting parentheses around the condition: <code class="in">if x &gt; 5</code> is a compile error.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Chaining multiple branches with else if &amp; Condition Ordering (Slide 03)</span>
+      <span>Slide 02 / 07</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: CONDITION ORDERING (STRICT TO BROAD) -->
+  <section class="slide" data-title="LADDER ORDERING">
+    <div class="eyebrow">03 · Multi-Branch Decisions</div>
+    <h1 class="h1"><code class="in">else if</code> Ladders: Strictest Condition First</h1>
+    <p class="sub">Because C++ exits the entire ladder at the <b>very first true condition</b>, broad conditions placed at the top swallow narrower ones below them.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-red">
+        <h3>✕ Broken Order (Broad &rarr; Strict)</h3>
+        <div class="code"><span class="k">int</span> marks = 94;
+
+<span class="k">if</span> (marks &gt;= 50) {
+    cout &lt;&lt; <span class="s">"Grade C"</span>;   <span class="c">// 94 &gt;= 50 is TRUE! Prints C &amp; exits!</span>
+} <span class="k">else if</span> (marks &gt;= 75) {
+    cout &lt;&lt; <span class="s">"Grade B"</span>;   <span class="c">// DEAD CODE: never reached!</span>
+} <span class="k">else if</span> (marks &gt;= 90) {
+    cout &lt;&lt; <span class="s">"Grade A"</span>;   <span class="c">// DEAD CODE: never reached!</span>
+} <span class="k">else</span> {
+    cout &lt;&lt; <span class="s">"Fail"</span>;
+}</div>
+      </div>
+
+      <div class="b-card bg-asc">
+        <h3>✓ Fixed Order (Strict &rarr; Broad)</h3>
+        <div class="code"><span class="k">int</span> marks = 94;
+
+<span class="k">if</span> (marks &gt;= 90) {
+    cout &lt;&lt; <span class="s">"Grade A"</span>;   <span class="c">// Strictest check first!</span>
+} <span class="k">else if</span> (marks &gt;= 75) {
+    cout &lt;&lt; <span class="s">"Grade B"</span>;   <span class="c">// Reached only if marks &lt; 90</span>
+} <span class="k">else if</span> (marks &gt;= 50) {
+    cout &lt;&lt; <span class="s">"Grade C"</span>;   <span class="c">// Reached only if marks &lt; 75</span>
+} <span class="k">else</span> {
+    cout &lt;&lt; <span class="s">"Fail"</span>;      <span class="c">// Reached only if marks &lt; 50</span>
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Key Mental Model</div>
+        <ul>
+          <li>Every <code class="in">else if</code> branch <b>automatically inherits the negation</b> of all conditions above it—you don't need <code class="in">marks &gt;= 75 &amp;&amp; marks &lt; 90</code> when ordered properly.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Separate <code class="in">if</code>s vs <code class="in">else if</code></div>
+        <ul>
+          <li>Using separate <code class="in">if</code> statements instead of <code class="in">else if</code> evaluates <b>every</b> condition independently—printing <code class="in">Grade AGrade BGrade C</code> for 94!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Live Step-by-Step Ladder Tracer (Slide 04)</span>
+      <span>Slide 03 / 07</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: LIVE INTERACTIVE LADDER TRACER -->
+  <section class="slide" data-title="LIVE TRACER">
+    <div class="eyebrow">04 · Interactive Dry-Run Simulator</div>
+    <h1 class="h1">Trace an <code class="in">if-else</code> Ladder Live</h1>
+    <p class="sub">Enter any test score (including edge boundaries like <code class="in">-5</code>, <code class="in">49</code>, <code class="in">50</code>, <code class="in">75</code>, <code class="in">90</code>, <code class="in">105</code>) to see which branches are tested, taken, or skipped.</p>
+
+    <div class="sim-box">
+      <div class="sim-controls">
+        <label style="font-weight:900;font-size:14px">Test <code class="in">marks</code> =</label>
+        <input type="number" id="marksInput" class="sim-input" value="75">
+        <button class="btn" onclick="setMarks(-1)">-1</button>
+        <button class="btn" onclick="setMarks(49)">49</button>
+        <button class="btn" onclick="setMarks(50)">50</button>
+        <button class="btn" onclick="setMarks(75)">75</button>
+        <button class="btn" onclick="setMarks(90)">90</button>
+        <button class="btn" onclick="setMarks(101)">101</button>
+      </div>
+
+      <div id="traceOutput"></div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Notice how branches after the green match are never even evaluated by the CPU!</span>
+      <span>Slide 04 / 07</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: CLASSIC IF-ELSE TRAPS -->
+  <section class="slide" data-title="CLASSIC TRAPS">
+    <div class="eyebrow">05 · Bug-Hunt Audit</div>
+    <h1 class="h1">Three Silent <code class="in">if-else</code> Traps in C++</h1>
+    <p class="sub">All three examples below <b>compile without errors</b> in standard C++, yet produce completely wrong behavior at runtime.</p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>Trap Name</th>
+            <th>Buggy C++ Code</th>
+            <th>What Actually Happens</th>
+            <th>Clean Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>1. Assignment <code class="in">=</code> vs <code class="in">==</code></b></td>
+            <td><code class="in">if (x = 0) { ... }</code></td>
+            <td>Assigns <code class="in">0</code> to <code class="in">x</code>; condition becomes <code class="in">0</code> (<code class="in">false</code>) and mutates <code class="in">x</code>!</td>
+            <td><code class="in">if (x == 0)</code></td>
+          </tr>
+          <tr>
+            <td><b>2. Trailing Semicolon <code class="in">;</code></b></td>
+            <td><code class="in">if (x &gt; 10); { cout &lt;&lt; "Hi"; }</code></td>
+            <td>The <code class="in">;</code> ends an empty <code class="in">if</code> statement; <code class="in">{ cout &lt;&lt; "Hi"; }</code> runs unconditionally!</td>
+            <td>Remove <code class="in">;</code> after <code class="in">)</code></td>
+          </tr>
+          <tr>
+            <td><b>3. Chained Comparison</b></td>
+            <td><code class="in">if (10 &lt; x &lt; 20)</code></td>
+            <td>Evaluates <code class="in">(10 &lt; x)</code> &rarr; <code class="in">0</code> or <code class="in">1</code>, which is <b>always</b> <code class="in">&lt; 20</code> (always true!).</td>
+            <td><code class="in">if (x &gt; 10 &amp;&amp; x &lt; 20)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Compiler Warning Habit</div>
+        <ul>
+          <li>Always compile with <code class="in">-Wall -Wextra</code>—GCC/Clang will immediately flag <code class="in">if (x = 0)</code> and <code class="in">10 &lt; x &lt; 20</code>.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Floating-Point Equality Trap</div>
+        <ul>
+          <li>Avoid <code class="in">if (d == 0.3)</code> on <code class="in">double</code> due to binary rounding (<code class="in">0.1 + 0.2 == 0.30000000000000004</code>); use ranges (<code class="in">&lt;=</code> / <code class="in">&gt;=</code>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Boundary Values &amp; Off-by-One Thresholds (Slide 06)</span>
+      <span>Slide 05 / 07</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: BOUNDARY TRAPS (< vs <=) -->
+  <section class="slide" data-title="BOUNDARY TRAPS">
+    <div class="eyebrow">06 · Edge-Case Precision</div>
+    <h1 class="h1">Boundary Traps: <code class="in">&lt;</code> vs <code class="in">&lt;=</code> &amp; Off-by-One</h1>
+    <p class="sub">Most failed test cases in interviews and online judges happen <b>right on the exact boundary value</b>, not in the middle of a range.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-adp">
+        <h3>The 3-Point Boundary Test Rule</h3>
+        <table class="spec-table">
+          <tr><td>Rule</td><td>Whenever a problem states a threshold <code class="in">K</code>, test <b>3 inputs</b> before submitting:</td></tr>
+          <tr><td>1. Below (<code class="in">K - 1</code>)</td><td>Verify it falls into the lower bucket</td></tr>
+          <tr><td>2. Exact (<code class="in">K</code>)</td><td>Verify whether <code class="in">K</code> belongs to lower (<code class="in">&lt;=</code>) or upper (<code class="in">&gt;=</code>)</td></tr>
+          <tr><td>3. Above (<code class="in">K + 1</code>)</td><td>Verify it enters the upper bucket cleanly</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Electricity Slab Example (Real Trap)</h3>
+        <div class="code"><span class="c">// Spec: "First 100 units free; 101 to 200 at Rs 5/unit"</span>
+<span class="k">int</span> units;
+cin &gt;&gt; units;
+
+<span class="k">if</span> (units &lt; 0) {
+    cout &lt;&lt; <span class="s">"Invalid"</span>;
+} <span class="k">else if</span> (units &lt;= 100) {      <span class="c">// Must be &lt;= 100, NOT &lt; 100!</span>
+    cout &lt;&lt; 0;
+} <span class="k">else if</span> (units &lt;= 200) {      <span class="c">// Covers 101..200 inclusive</span>
+    cout &lt;&lt; (units - 100) * 5;
+} <span class="k">else</span> {
+    cout &lt;&lt; 500 + (units - 200) * 8;
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ What Good Problem Solvers Do</div>
+        <ul>
+          <li>Check negative or impossible inputs <b>at the very top</b> of the ladder (<code class="in">units &lt; 0</code>) before checking valid slabs.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Classic Boundary Mistake</div>
+        <ul>
+          <li>Using <code class="in">units &lt; 100</code> instead of <code class="in">units &lt;= 100</code> charges the user for unit #100 when the spec says "first 100 units free".</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Today's 4 Graded Blank-Screen Practice Problems (Slide 07)</span>
+      <span>Slide 06 / 07</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: TODAY'S 4 GRADED PRACTICE PROBLEMS -->
+  <section class="slide" data-title="TODAY'S DRILLS">
+    <div class="eyebrow">07 · Blank-Screen Practice Drills (Session 06)</div>
+    <h1 class="h1">Today's 4 Graded <code class="in">if-else</code> Ladder Problems</h1>
+    <p class="sub">Write a <b>3-line dry-run comment</b> at the top of your file (testing <code class="in">K - 1</code>, <code class="in">K</code>, and <code class="in">K + 1</code>) before compiling in the portal.</p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Problem Title</th>
+            <th>Input &amp; Rules</th>
+            <th>Boundary Values to Test</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>01</b></td>
+            <td><b>Triangle Type Classifier</b></td>
+            <td>3 integers <code class="in">a, b, c</code>. First check validity (<code class="in">a + b &gt; c</code> etc.); then print <code class="in">Equilateral</code>, <code class="in">Isosceles</code>, or <code class="in">Scalene</code>.</td>
+            <td><code class="in">(1, 2, 3)</code> invalid, <code class="in">(3, 3, 3)</code>, <code class="in">(3, 3, 4)</code></td>
+          </tr>
+          <tr>
+            <td><b>02</b></td>
+            <td><b>Progressive Tax Calculator</b></td>
+            <td>Income <code class="in">inc</code>: <code class="in">&lt; 0</code> Invalid; <code class="in">0–2.5L</code> 0%; <code class="in">2.5L–5L</code> 5% on excess; <code class="in">5L–10L</code> 20% on excess; <code class="in">&gt; 10L</code> 30% on excess.</td>
+            <td><code class="in">-1</code>, <code class="in">250000</code>, <code class="in">250001</code>, <code class="in">500000</code>, <code class="in">1000000</code></td>
+          </tr>
+          <tr>
+            <td><b>03</b></td>
+            <td><b>Leap Year Precision</b></td>
+            <td>Year <code class="in">y</code>: Divisible by <code class="in">400</code> &rarr; Leap; else by <code class="in">100</code> &rarr; Not Leap; else by <code class="in">4</code> &rarr; Leap; else Not Leap.</td>
+            <td><code class="in">1900</code> (No), <code class="in">2000</code> (Yes), <code class="in">2024</code> (Yes), <code class="in">2026</code> (No)</td>
+          </tr>
+          <tr>
+            <td><b>04</b></td>
+            <td><b>Quadrant &amp; Axis Finder</b></td>
+            <td>Coordinates <code class="in">(x, y)</code>: Print <code class="in">Origin</code>, <code class="in">X-Axis</code>, <code class="in">Y-Axis</code>, or <code class="in">Q1 / Q2 / Q3 / Q4</code>.</td>
+            <td><code class="in">(0, 0)</code>, <code class="in">(0, -5)</code>, <code class="in">(4, 0)</code>, <code class="in">(-2, 3)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Submission Rule</div>
+        <ul>
+          <li>Solve from a <b>blank screen</b> without copy-pasting; order your strictest conditions at the top of each ladder.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Tomorrow's Preview (Session 07)</div>
+        <ul>
+          <li>We will refactor nested <code class="in">if-else</code> trees into clean <b>Guard Clauses</b> and master boolean operator manipulation.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Unit 02 · Topic 2.1 Complete · Open Portal IDE to start Drill 01</span>
+      <span>Slide 07 / 07</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const bar = document.getElementById('progressBar');
+const topCounter = document.getElementById('topCounter');
+const jumpToast = document.getElementById('jumpToast');
+let cur = 0;
+
+function go(n){
+  cur = ((n % slides.length) + slides.length) % slides.length;
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  slides[cur].scrollTop = 0;
+  bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+  const title = slides[cur].dataset.title || '';
+  topCounter.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + ' · ' + title;
+}
+
+document.getElementById('nextBtn').onclick = () => go(cur + 1);
+document.getElementById('prevBtn').onclick = () => go(cur - 1);
+
+function showToast(msg){
+  jumpToast.textContent = msg;
+  jumpToast.classList.add('show');
+  clearTimeout(jumpToast._hideTimer);
+  jumpToast._hideTimer = setTimeout(() => jumpToast.classList.remove('show'), 1000);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') { go(cur + 1); return; }
+  if (e.key === 'ArrowLeft') { go(cur - 1); return; }
+
+  if (/^[1-9]$/.test(e.key)) {
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= slides.length) {
+      go(num - 1);
+      showToast('Slide ' + String(num).padStart(2, '0') + ' · ' + (slides[num - 1].dataset.title || ''));
+    } else {
+      showToast('Slide #' + num + ' out of range (1–' + slides.length + ')');
+    }
+  }
+});
+
+let sx = 0, sy = 0;
+document.querySelector('.stage').addEventListener('touchstart', e => {
+  sx = e.changedTouches[0].screenX;
+  sy = e.changedTouches[0].screenY;
+}, {passive: true});
+
+document.querySelector('.stage').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - sx;
+  const dy = e.changedTouches[0].screenY - sy;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    go(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive: true});
+
+/* Live Ladder Tracer Logic */
+const marksInput = document.getElementById('marksInput');
+const traceOutput = document.getElementById('traceOutput');
+
+function setMarks(val){
+  marksInput.value = val;
+  renderTrace();
+}
+
+function renderTrace(){
+  const m = Number(marksInput.value);
+  const branches = [
+    { cond: 'if (marks < 0 || marks > 100)', test: () => isNaN(m) || m < 0 || m > 100, out: 'Invalid Marks (Caught bad input first!)' },
+    { cond: 'else if (marks >= 90)', test: () => m >= 90, out: 'Grade A (90–100)' },
+    { cond: 'else if (marks >= 75)', test: () => m >= 75, out: 'Grade B (75–89)' },
+    { cond: 'else if (marks >= 50)', test: () => m >= 50, out: 'Grade C (50–74)' },
+    { cond: 'else', test: () => true, out: 'Fail (0–49)' }
+  ];
+
+  let matched = false;
+  traceOutput.innerHTML = branches.map(b => {
+    if (matched) {
+      return `<div class="branch-step skip"><span>${b.cond}</span><span>SKIPPED (already found a true answer)</span></div>`;
+    }
+    const ok = b.test();
+    if (ok) {
+      matched = true;
+      return `<div class="branch-step hit"><span>${b.cond} &rarr; TRUE</span><span>RUNS: "${b.out}"</span></div>`;
+    }
+    return `<div class="branch-step miss"><span>${b.cond} &rarr; FALSE</span><span>Move down to next check &darr;</span></div>`;
+  }).join('');
+}
+
+marksInput.addEventListener('input', renderTrace);
+renderTrace();
+
+/* ================= 15-QUESTION QUIZ (PLAIN ENGLISH, NO JARGON) ================= */
+const quizData = [
+  {
+    tag: "Question 1 · How if-else Chains Work",
+    q: "When C++ runs an if - else if - else chain and finds TWO checks that are true, what does it do?",
+    code: null,
+    opts: [
+      "It runs only the FIRST true block and skips everything below it",
+      "It runs both true blocks one after the other",
+      "It runs only the LAST true block at the bottom",
+      "It stops the program with an error"
+    ],
+    ans: 0,
+    exp: "An if - else if - else chain works top-to-bottom and stops as soon as it finds the very first true check."
+  },
+  {
+    tag: "Question 2 · Numbers Inside if (...)",
+    q: "What does C++ print when you put a negative number like -5 inside an if check?",
+    code: "if (-5) {\n    cout << \"Yes\";\n} else {\n    cout << \"No\";\n}",
+    opts: ["Yes", "No", "Nothing", "Error because -5 is not true or false"],
+    ans: 0,
+    exp: "In C++, only 0 counts as false. Every other number—including negative numbers like -5—counts as true!"
+  },
+  {
+    tag: "Question 3 · Curly Braces { }",
+    q: "What happens when score = 30 in the code below?",
+    code: "int score = 30;\nif (score >= 50)\n    cout << \"Pass \";\n    cout << \"Done\";",
+    opts: ["Pass Done", "Done", "Pass", "Nothing prints"],
+    ans: 1,
+    exp: "Without curly braces { }, the if only controls the single line right below it. So 'Done' always prints, even when score is 30."
+  },
+  {
+    tag: "Question 4 · Order of Checks",
+    q: "Why does this code print 'Good' instead of 'Excellent' when marks = 95?",
+    code: "int marks = 95;\nif (marks >= 60) cout << \"Good\";\nelse if (marks >= 90) cout << \"Excellent\";",
+    opts: [
+      "Because 95 >= 60 is checked first and is already true, so C++ never reaches the 90 check",
+      "Because else if cannot check numbers bigger than 90",
+      "Because 95 is too big for an int",
+      "Because cout only prints the shorter word"
+    ],
+    ans: 0,
+    exp: "Always put your highest or strictest check at the top. Since 95 >= 60 is true, C++ prints 'Good' and exits the chain immediately."
+  },
+  {
+    tag: "Question 5 · Separate ifs vs else if",
+    q: "What does this code print when x = 20?",
+    code: "int x = 20;\nif (x > 5) cout << \"A\";\nif (x > 10) cout << \"B\";",
+    opts: ["A", "B", "AB", "Nothing"],
+    ans: 2,
+    exp: "Because there is NO 'else', these are two completely separate if checks. Both are true, so both A and B print."
+  },
+  {
+    tag: "Question 6 · Equal Sign Mistake",
+    q: "What is wrong with writing: if (age = 18) { ... } ?",
+    code: null,
+    opts: [
+      "It sets age to 18 instead of checking if age is equal to 18",
+      "18 is too small to use inside an if check",
+      "You cannot use the word age in C++",
+      "It checks if age is NOT equal to 18"
+    ],
+    ans: 0,
+    exp: "A single = changes the variable's value. Always use double == when asking if two things are equal."
+  },
+  {
+    tag: "Question 7 · Extra Semicolon Mistake",
+    q: "What does this code print when temp = 15?",
+    code: "int temp = 15;\nif (temp > 30);\n{\n    cout << \"Hot\";\n}",
+    opts: ["Nothing", "Hot", "15", "Error"],
+    ans: 1,
+    exp: "The semicolon ; right after (temp > 30) ends the if check immediately with an empty action, so 'Hot' prints no matter what temp is!"
+  },
+  {
+    tag: "Question 8 · Chained Comparisons",
+    q: "How should you check if a number n is between 1 and 10 (including 1 and 10)?",
+    code: null,
+    opts: [
+      "if (1 <= n <= 10)",
+      "if (n >= 1 && n <= 10)",
+      "if (n >= 1 || n <= 10)",
+      "if (n == 1 to 10)"
+    ],
+    ans: 1,
+    exp: "C++ cannot check two < signs at once (1 <= n <= 10 gives the wrong answer). Write two separate checks joined with && (AND)."
+  },
+  {
+    tag: "Question 9 · Border Numbers (< vs <=)",
+    q: "A shop gives free delivery on orders of Rs 500 or more. Which check is right?",
+    code: null,
+    opts: [
+      "if (order > 500)",
+      "if (order >= 500)",
+      "if (order < 500)",
+      "if (order == 500)"
+    ],
+    ans: 1,
+    exp: "'500 or more' includes 500 itself, so you must use >= 500. Using > 500 would wrongly charge delivery on an order of Rs 500."
+  },
+  {
+    tag: "Question 10 · Checking Invalid Inputs",
+    q: "Where is the best place to check for invalid inputs like negative age or marks above 100?",
+    code: null,
+    opts: [
+      "At the very top of your if-else chain",
+      "At the very bottom inside the final else block",
+      "In the middle between two valid checks",
+      "You never need to check for invalid inputs"
+    ],
+    ans: 0,
+    exp: "Catching bad numbers at the very top stops invalid data from accidentally matching one of your normal rules below."
+  },
+  {
+    tag: "Question 11 · The else Block",
+    q: "When does the final else block at the bottom of an if - else if - else chain run?",
+    code: null,
+    opts: [
+      "Only when EVERY single check above it turned out to be false",
+      "Every time the program runs",
+      "Whenever at least one check above it was true",
+      "Only when the input is 0"
+    ],
+    ans: 0,
+    exp: "The final else is your catch-all fallback—it runs only if none of the checks above it were true."
+  },
+  {
+    tag: "Question 12 · Tracing a Simple Chain",
+    q: "What does this code print when n = 10?",
+    code: "int n = 10;\nif (n % 2 == 0) {\n    cout << \"Even \";\n} else if (n % 5 == 0) {\n    cout << \"Five \";\n} else {\n    cout << \"Other\";\n}",
+    opts: ["Even ", "Five ", "Even Five ", "Other"],
+    ans: 0,
+    exp: "10 % 2 == 0 is true, so C++ prints 'Even ' and skips 'else if (n % 5 == 0)' completely."
+  },
+  {
+    tag: "Question 13 · AND vs OR",
+    q: "Which check is true when a student passes BOTH Math (m >= 40) AND Science (s >= 40)?",
+    code: null,
+    opts: [
+      "if (m >= 40 || s >= 40)",
+      "if (m >= 40 && s >= 40)",
+      "if (m && s >= 40)",
+      "if (m + s >= 40)"
+    ],
+    ans: 1,
+    exp: "Use && when BOTH rules must be true at the same time. Using || would let someone pass even if they failed one subject."
+  },
+  {
+    tag: "Question 14 · Testing Border Numbers",
+    q: "If a ticket price changes at age 12 (child under 12, adult 12+), which 3 ages best test your border?",
+    code: null,
+    opts: [
+      "5, 25, and 60",
+      "11, 12, and 13",
+      "0, 50, and 100",
+      "12, 24, and 36"
+    ],
+    ans: 1,
+    exp: "Testing one below (11), the exact border (12), and one above (13) immediately catches any < vs <= mistake."
+  },
+  {
+    tag: "Question 15 · Reading Code Carefully",
+    q: "What does this code print when a = 5 and b = 10?",
+    code: "int a = 5, b = 10;\nif (a > b) {\n    cout << a;\n} else {\n    cout << b;\n}",
+    opts: ["5", "10", "a", "b"],
+    ans: 1,
+    exp: "Since 5 > 10 is false, C++ jumps to the else block and prints the value stored in b, which is 10."
+  }
+];
+
+let qIdx = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+const quizDotsEl = document.getElementById('quizDots');
+const quizTopicTag = document.getElementById('quizTopicTag');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizCode = document.getElementById('quizCode');
+const quizOptions = document.getElementById('quizOptions');
+const quizExplanation = document.getElementById('quizExplanation');
+const quizScorePill = document.getElementById('quizScorePill');
+const quizStatusText = document.getElementById('quizStatusText');
+
+function renderQuiz(){
+  const item = quizData[qIdx];
+  const score = userAnswers.reduce((acc, a, i) => acc + (a === quizData[i].ans ? 1 : 0), 0);
+  quizScorePill.textContent = `Score: ${score} / ${quizData.length}`;
+
+  quizDotsEl.innerHTML = '';
+  quizData.forEach((qd, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-dot' + (i === qIdx ? ' current' : '');
+    if (userAnswers[i] !== null) {
+      b.classList.add(userAnswers[i] === qd.ans ? 'correct' : 'wrong');
+    }
+    b.textContent = i + 1;
+    b.onclick = () => { qIdx = i; renderQuiz(); };
+    quizDotsEl.appendChild(b);
+  });
+
+  quizTopicTag.textContent = `${item.tag}  ·  Question ${qIdx + 1} of ${quizData.length}`;
+  quizQuestion.textContent = item.q;
+  if (item.code) {
+    quizCode.style.display = 'block';
+    quizCode.textContent = item.code;
+  } else {
+    quizCode.style.display = 'none';
+  }
+
+  quizOptions.innerHTML = '';
+  const chosen = userAnswers[qIdx];
+  item.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = String.fromCharCode(65 + idx) + '. ' + optText;
+    if (chosen !== null) {
+      btn.disabled = true;
+      if (idx === item.ans) btn.classList.add('opt-right');
+      else if (idx === chosen) btn.classList.add('opt-wrong');
+    } else {
+      btn.onclick = () => {
+        userAnswers[qIdx] = idx;
+        renderQuiz();
+      };
+    }
+    quizOptions.appendChild(btn);
+  });
+
+  if (chosen !== null) {
+    quizExplanation.classList.add('show');
+    const prefix = chosen === item.ans ? '✓ Correct! ' : '✕ Not quite. ';
+    quizExplanation.innerHTML = `<b>${prefix}</b>${item.exp}`;
+    quizStatusText.textContent = chosen === item.ans ? 'Nice job!' : 'Read the explanation above';
+  } else {
+    quizExplanation.classList.remove('show');
+    quizStatusText.textContent = 'Choose an answer below';
+  }
+}
+
+document.getElementById('qPrevBtn').onclick = () => {
+  qIdx = (qIdx - 1 + quizData.length) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('qNextBtn').onclick = () => {
+  qIdx = (qIdx + 1) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('resetQuizBtn').onclick = () => {
+  userAnswers = new Array(quizData.length).fill(null);
+  qIdx = 0;
+  renderQuiz();
+};
+renderQuiz();
+go(0);
+</script>
+</body>
+</html>

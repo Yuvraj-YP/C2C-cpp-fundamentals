@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C2C · Unit 03 · Session 10: Loops in C++ (for, while &amp; do-while)</title>
+<style>
+:root{
+  --bg:#f8f9fa;
+  --paper:#ffffff;
+  --ink:#0b0f17;
+  --muted:#334155;
+  --border:#0b0f17;
+  --shadow:4px 4px 0 #0b0f17;
+  --shadow-lg:7px 7px 0 #0b0f17;
+  --c-seq:#dbeafe;
+  --c-adp:#fef3c7;
+  --c-asc:#dcfce7;
+  --c-uno:#ede9fe;
+  --c-sky:#e0f2fe;
+  --c-red:#fee2e2;
+  --c-slate:#f1f5f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+.topbar{
+  height:60px;padding:0 18px;background:var(--paper);
+  border-bottom:3px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.brand{font-weight:900;letter-spacing:.06em;font-size:14px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.brand-badge{background:#0b0f17;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px}
+.top-right{display:flex;align-items:center;gap:10px}
+.key-hint{
+  font-size:12px;font-weight:800;color:var(--muted);background:var(--c-slate);
+  border:2px solid var(--border);padding:4px 10px;border-radius:8px
+}
+.page-pill{
+  background:var(--c-adp);border:2.5px solid var(--border);box-shadow:3px 3px 0 var(--border);
+  padding:4px 12px;border-radius:8px;font-weight:800;font-size:13px;white-space:nowrap
+}
+.progress-track{height:6px;background:#e2e8f0;border-bottom:2px solid var(--border)}
+.progress-fill{height:100%;width:0;background:#0b0f17;transition:width .25s ease}
+
+.stage{
+  height:calc(100dvh - 66px);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px 82px;position:relative
+}
+.slide{
+  display:none;width:min(100%,1100px);max-height:100%;overflow-y:auto;
+  background:var(--paper);border:3px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow-lg);padding:clamp(18px,2.8vw,34px);
+  -webkit-overflow-scrolling:touch
+}
+.slide.active{display:block;animation:pop .18s ease}
+@keyframes pop{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.eyebrow{
+  display:inline-block;background:#0b0f17;color:#fff;font-size:11px;
+  font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;margin-bottom:8px
+}
+.h1{font-size:clamp(24px,3.4vw,38px);line-height:1.12;margin:4px 0 8px;font-weight:900;letter-spacing:-.025em}
+.sub{font-size:15px;color:var(--muted);margin:0 0 14px;font-weight:600}
+
+/* Flowchart Taxonomy Styles */
+.flow-wrap{display:flex;flex-direction:column;align-items:center;margin:10px 0 6px}
+.flow-root{
+  background:#0b0f17;color:#fff;border:3px solid var(--border);
+  padding:10px 28px;border-radius:12px;font-weight:900;font-size:17px;
+  letter-spacing:.06em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.flow-stem{width:3px;height:18px;background:var(--border)}
+.flow-bar{width:76%;height:3px;background:var(--border);position:relative}
+.flow-cols{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%
+}
+.flow-col{display:flex;flex-direction:column;align-items:center}
+.flow-drop{width:3px;height:16px;background:var(--border)}
+.pillar-node{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  padding:10px;text-align:center;font-weight:900;font-size:14.5px;
+  letter-spacing:.04em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.leaf-box{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  background:#fff;padding:11px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:8px
+}
+.leaf-item{
+  border:2.5px solid var(--border);border-radius:8px;padding:8px 10px;
+  font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:13px;
+  text-align:center;cursor:pointer;transition:transform .1s
+}
+.leaf-item:hover{transform:translate(-1px,-1px)}
+.leaf-item small{display:block;font-family:system-ui,sans-serif;font-size:11px;font-weight:700;color:var(--muted)}
+
+.bg-seq{background:var(--c-seq)}
+.bg-adp{background:var(--c-adp)}
+.bg-asc{background:var(--c-asc)}
+.bg-uno{background:var(--c-uno)}
+.bg-sky{background:var(--c-sky)}
+.bg-red{background:var(--c-red)}
+.bg-slate{background:var(--c-slate)}
+
+/* Technical Spec Grid */
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.b-card{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  box-shadow:var(--shadow);background:var(--paper);min-width:0
+}
+.b-card h3{margin:0 0 8px;font-size:15.5px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.spec-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.spec-table td{padding:7px 8px;border-bottom:2px solid #e2e8f0;vertical-align:top}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table td:first-child{font-weight:900;width:36%;color:var(--ink);white-space:nowrap}
+
+.code{
+  background:#0f172a;color:#f8fafc;border:3px solid var(--border);
+  padding:12px 14px;border-radius:12px;overflow-x:auto;
+  font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:0
+}
+.code .c{color:#94a3b8}.code .k{color:#7dd3fc}.code .s{color:#86efac}
+
+/* Two-Column Callout Boxes */
+.pn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pn-box{
+  border:3px solid var(--border);border-radius:12px;padding:11px 14px;
+  box-shadow:3px 3px 0 var(--border)
+}
+.pn-box.yes{background:var(--c-asc)}
+.pn-box.no{background:var(--c-red)}
+.pn-box.info{background:var(--c-seq)}
+.pn-box.warn{background:var(--c-adp)}
+.pn-title{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.pn-box ul{margin:0;padding-left:18px;font-size:13.5px;font-weight:600}
+.pn-box li{margin-bottom:3px}
+
+/* Overview Table */
+.tbl-wrap{width:100%;overflow-x:auto;border:3px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin-top:10px}
+table.master{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;background:#fff}
+table.master th,table.master td{border-bottom:2px solid var(--border);border-right:2px solid var(--border);padding:9px 11px;text-align:left}
+table.master th:last-child,table.master td:last-child{border-right:none}
+table.master tr:last-child td{border-bottom:none}
+table.master th{background:#0b0f17;color:#fff;font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+
+/* Interactive Loop Stepper */
+.sim-box{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  background:var(--c-slate);box-shadow:var(--shadow);margin-top:10px
+}
+.sim-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.sim-input{
+  border:2.5px solid var(--border);border-radius:8px;padding:6px 10px;
+  font:800 15px ui-monospace,Consolas,monospace;width:85px;background:#fff
+}
+.btn{
+  border:2.5px solid var(--border);background:#fff;color:var(--ink);
+  padding:6px 12px;border-radius:8px;font-weight:800;font-size:13px;
+  cursor:pointer;box-shadow:3px 3px 0 var(--border)
+}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
+.trace-table{width:100%;border-collapse:collapse;background:#fff;border:2.5px solid var(--border);font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.trace-table th,.trace-table td{border:2px solid var(--border);padding:7px 10px;text-align:center}
+.trace-table th{background:#0b0f17;color:#fff;font-family:system-ui,sans-serif;font-size:12px;text-transform:uppercase}
+.trace-table tr.stop-row{background:var(--c-red);font-weight:800}
+.trace-table tr.run-row{background:var(--c-asc)}
+
+/* Interactive Quiz Styles */
+.quiz-header{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  margin-bottom:10px
+}
+.quiz-dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.q-dot{
+  width:30px;height:30px;border-radius:8px;border:2.5px solid var(--border);
+  background:#fff;font-weight:900;font-size:12px;cursor:pointer;box-shadow:2px 2px 0 var(--border)
+}
+.q-dot.current{outline:3px solid #2563eb;outline-offset:1px}
+.q-dot.correct{background:var(--c-asc)}
+.q-dot.wrong{background:var(--c-red)}
+.quiz-card{
+  border:3px solid var(--border);border-radius:14px;padding:18px;
+  background:var(--c-slate);box-shadow:var(--shadow)
+}
+.quiz-q{font-size:17px;font-weight:900;margin:0 0 12px;line-height:1.35}
+.quiz-code{
+  background:#0f172a;color:#f8fafc;border:2.5px solid var(--border);
+  padding:10px 12px;border-radius:10px;font:13px/1.45 ui-monospace,Consolas,monospace;
+  white-space:pre;margin:0 0 12px;overflow-x:auto
+}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{
+  text-align:left;padding:11px 14px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer;
+  box-shadow:3px 3px 0 var(--border);transition:transform .08s
+}
+.opt-btn:hover:not(:disabled){background:var(--c-sky);transform:translate(-1px,-1px)}
+.opt-btn:disabled{cursor:default}
+.opt-btn.opt-right{background:var(--c-asc);font-weight:800}
+.opt-btn.opt-wrong{background:var(--c-red);font-weight:800}
+.quiz-exp{
+  margin-top:12px;padding:10px 13px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font-size:13.5px;font-weight:600;display:none
+}
+.quiz-exp.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+
+/* Jump Toast & Nav */
+.jump-toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#0b0f17;color:#fff;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  padding:8px 18px;border-radius:10px;font-weight:900;font-size:14px;
+  letter-spacing:.05em;z-index:100;display:none
+}
+.jump-toast.show{display:block}
+.nav-btn{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:48px;height:48px;border-radius:12px;border:3px solid var(--border);
+  background:#fff;box-shadow:var(--shadow);font-size:26px;font-weight:900;
+  cursor:pointer;color:var(--ink);display:grid;place-items:center;z-index:20
+}
+.nav-btn:hover{background:var(--c-adp)}
+#prevBtn{left:18px}#nextBtn{right:18px}
+.footer-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-top:14px;padding-top:10px;border-top:2px solid #e2e8f0;
+  font-size:12.5px;font-weight:700;color:var(--muted)
+}
+code.in{background:var(--c-slate);border:1.5px solid var(--border);padding:1px 6px;border-radius:5px;font:12.5px ui-monospace,Consolas,monospace;font-weight:700}
+
+@media(max-width:860px){
+  .flow-bar{display:none}
+  .flow-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid,.quiz-opts{grid-template-columns:1fr}
+  .key-hint{display:none}
+}
+@media(max-width:680px){
+  .topbar{height:56px;padding:0 12px}
+  .brand{font-size:12px}
+  .stage{height:calc(100dvh - 62px);padding:10px 10px 66px;align-items:stretch}
+  .slide{padding:16px 14px;border-radius:14px}
+  .flow-cols,.pn-grid{grid-template-columns:1fr}
+  .nav-btn{top:auto;bottom:10px;transform:none;width:46px;height:44px;font-size:22px}
+  #prevBtn{left:14px}#nextBtn{right:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-badge">C2C</span> UNIT 03 · SESSION 10 · LOOPS IN C++</div>
+  <div class="top-right">
+    <span class="key-hint">Keys: 1–9 to jump</span>
+    <div class="page-pill" id="topCounter">01 / 09 · OVERVIEW</div>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+<div class="jump-toast" id="jumpToast">Slide</div>
+
+<main class="stage">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous slide">‹</button>
+  <button class="nav-btn" id="nextBtn" aria-label="Next slide">›</button>
+
+  <!-- SLIDE 01: OVERVIEW ROADMAP (FOR -> WHILE -> DO-WHILE -> COMPARISON -> QUIZ) -->
+  <section class="slide active" data-title="OVERVIEW">
+    <div class="eyebrow">01 · Unit 03 · Session 10 · Loops in C++</div>
+    <h1 class="h1">Repeating Actions in C++ with Loops</h1>
+    <p class="sub">Instead of copying and pasting the same lines 100 times, a <b>loop</b> repeats a block of code automatically until a stopping condition is reached.</p>
+
+    <div class="flow-wrap">
+      <div class="flow-root">TODAY'S LESSON ROADMAP</div>
+      <div class="flow-stem"></div>
+      <div class="flow-bar"></div>
+      <div class="flow-cols">
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-asc">1. for Loop</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-asc" onclick="go(1)">Start, Check &amp; Step<small>All 3 controls on one line</small></div>
+            <div class="leaf-item bg-asc" onclick="go(2)">Live Trace Table<small>Watch i and sum change</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-seq">2. while Loop</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-seq" onclick="go(3)">Check Before Running<small>Repeats while condition is true</small></div>
+            <div class="leaf-item bg-seq" onclick="go(3)">Zero-Run Safety<small>Skips completely if false initially</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-adp">3. do-while Loop</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-adp" onclick="go(4)">Run First, Check Later<small>Always runs at least 1 time</small></div>
+            <div class="leaf-item bg-adp" onclick="go(5)">Real-World Comparison<small>while vs. do-while in apps</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-uno">4. Practice &amp; Quiz</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-red" onclick="go(6)">Common Mistakes<small>Infinite loops &amp; syntax traps</small></div>
+            <div class="leaf-item bg-uno" onclick="go(8)">15-Question Quiz<small>Test your understanding</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ What We Will Cover Today</div>
+        <ul>
+          <li>How <code class="in">for</code>, <code class="in">while</code>, and <code class="in">do-while</code> loops execute step-by-step.</li>
+          <li>Real-world scenarios showing where we use <code class="in">while</code> vs. where we use <code class="in">do-while</code>.</li>
+        </ul>
+      </div>
+      <div class="pn-box info">
+        <div class="pn-title">→ How to Navigate These Slides</div>
+        <ul>
+          <li>Click any card above or press keys <b>1–9</b> on your keyboard to jump to any slide.</li>
+          <li>Slide 03 has an interactive trace table, and Slide 09 has a 15-question quiz.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Starting with the for Loop (Slide 02)</span>
+      <span>Slide 01 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: THE FOR LOOP (START HERE AS REQUESTED) -->
+  <section class="slide" data-title="FOR LOOP">
+    <div class="eyebrow">02 · Step 1 — The for Loop</div>
+    <h1 class="h1">The <code class="in">for</code> Loop: All Three Controls on One Line</h1>
+    <p class="sub">When you know how many times you want to repeat something (like printing <code class="in">1 to N</code>), <code class="in">for</code> puts <b>start</b>, <b>condition</b>, and <b>step</b> together in one clean header.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-asc">
+        <h3>Exact Order of Execution</h3>
+        <table class="spec-table">
+          <tr><td><b>1. Start</b></td><td><code class="in">int i = 1</code> — runs <b>only once</b> at the very beginning.</td></tr>
+          <tr><td><b>2. Condition</b></td><td><code class="in">i &lt;= 5</code> — checked <b>before</b> every round. If false, the loop stops.</td></tr>
+          <tr><td><b>3. Body</b></td><td>The lines inside <code class="in">{ ... }</code> run whenever the condition is true.</td></tr>
+          <tr><td><b>4. Step</b></td><td><code class="in">i++</code> — runs <b>after</b> the body finishes, then goes back to Step 2.</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Example: Printing 1 to 5 &amp; Counting Down</h3>
+        <div class="code"><span class="c">// Counting forward from 1 to 5</span>
+<span class="k">for</span> (<span class="k">int</span> i = 1; i &lt;= 5; i++) {
+    cout &lt;&lt; i &lt;&lt; <span class="s">" "</span>;       <span class="c">// Output: 1 2 3 4 5</span>
+}
+
+<span class="c">// Counting backward from 5 to 1</span>
+<span class="k">for</span> (<span class="k">int</span> i = 5; i &gt;= 1; i--) {
+    cout &lt;&lt; i &lt;&lt; <span class="s">" "</span>;       <span class="c">// Output: 5 4 3 2 1</span>
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Custom Step Sizes</div>
+        <ul>
+          <li>Even numbers: <code class="in">for (int i = 2; i &lt;= 10; i += 2)</code></li>
+          <li>Multiples of 5: <code class="in">for (int i = 5; i &lt;= 50; i += 5)</code></li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Variable Scope Rule</div>
+        <ul>
+          <li>A variable created inside <code class="in">for (int i = 1; ...)</code> only exists inside that loop. If you need <code class="in">i</code> after the loop ends, declare <code class="in">int i;</code> before the <code class="in">for</code> line.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Interactive for Loop Trace Table (Slide 03)</span>
+      <span>Slide 02 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: LIVE INTERACTIVE FOR-LOOP TRACE TABLE -->
+  <section class="slide" data-title="LIVE TRACE TABLE">
+    <div class="eyebrow">03 · Step-by-Step Dry Run</div>
+    <h1 class="h1">Live Trace Table: <code class="in">for (int i = 1; i &lt;= N; i++)</code></h1>
+    <p class="sub">Change <code class="in">N</code> below to see every round's condition check, how <code class="in">sum</code> grows, and the exact value of <code class="in">i</code> when the loop stops.</p>
+
+    <div class="sim-box">
+      <div class="sim-controls">
+        <label style="font-weight:900;font-size:14px">Set <code class="in">N</code> =</label>
+        <input type="number" id="nInput" class="sim-input" value="5" min="0" max="10">
+        <button class="btn" onclick="setN(0)">N = 0 (Runs 0 times)</button>
+        <button class="btn" onclick="setN(1)">N = 1</button>
+        <button class="btn" onclick="setN(5)">N = 5</button>
+        <button class="btn" onclick="setN(7)">N = 7</button>
+      </div>
+
+      <div style="overflow-x:auto">
+        <table class="trace-table">
+          <thead>
+            <tr>
+              <th>Round</th>
+              <th>Value of <code style="color:#7dd3fc">i</code></th>
+              <th>Condition (<code style="color:#7dd3fc">i &lt;= N</code>)</th>
+              <th>Inside Loop Body</th>
+              <th>Updated <code style="color:#86efac">sum</code></th>
+              <th>Step (<code style="color:#fde68a">i++</code>)</th>
+            </tr>
+          </thead>
+          <tbody id="traceBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Moving from for to the while Loop (Slide 04)</span>
+      <span>Slide 03 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: THE WHILE LOOP -->
+  <section class="slide" data-title="WHILE LOOP">
+    <div class="eyebrow">04 · Step 2 — The while Loop</div>
+    <h1 class="h1">The <code class="in">while</code> Loop: Check First, Repeat While True</h1>
+    <p class="sub">A <code class="in">while</code> loop checks its condition <b>before</b> running the body. If the condition is false right at the start, the body runs <b>0 times</b>.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-seq">
+        <h3>Structure of a <code class="in">while</code> Loop</h3>
+        <table class="spec-table">
+          <tr><td><b>1. Start</b></td><td>Set your initial variable <b>above</b> the loop (<code class="in">int i = 1;</code>).</td></tr>
+          <tr><td><b>2. Condition</b></td><td>Checked at the top (<code class="in">while (i &lt;= 5)</code>).</td></tr>
+          <tr><td><b>3. Body</b></td><td>Runs only when the condition is true.</td></tr>
+          <tr><td><b>4. Step</b></td><td>Update the variable <b>inside</b> the curly braces (<code class="in">i++;</code>).</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Example: Counting Digits of a Number</h3>
+        <div class="code"><span class="k">int</span> num = 4829;
+<span class="k">int</span> digits = 0;
+
+<span class="k">while</span> (num &gt; 0) {       <span class="c">// Keep going while digits remain</span>
+    digits++;
+    num = num / 10;     <span class="c">// Remove the last digit</span>
+}
+
+cout &lt;&lt; digits;         <span class="c">// Prints 4</span></div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ When <code class="in">while</code> Shines</div>
+        <ul>
+          <li>When you do <b>not</b> know in advance how many steps it will take (such as dividing a number by 10 until it reaches 0).</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Watch Out</div>
+        <ul>
+          <li>Because the update (<code class="in">i++</code> or <code class="in">num /= 10</code>) is written inside the body, forgetting it causes an infinite loop.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: The do-while Loop (Slide 05)</span>
+      <span>Slide 04 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: THE DO-WHILE LOOP -->
+  <section class="slide" data-title="DO-WHILE LOOP">
+    <div class="eyebrow">05 · Step 3 — The do-while Loop</div>
+    <h1 class="h1">The <code class="in">do-while</code> Loop: Run First, Check at the End</h1>
+    <p class="sub">A <code class="in">do-while</code> loop executes its body <b>first</b> and checks the condition <b>afterward</b>. This guarantees the code runs <b>at least once</b>.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-adp">
+        <h3>How <code class="in">do-while</code> Works</h3>
+        <table class="spec-table">
+          <tr><td><b>Step 1: <code class="in">do { ... }</code></b></td><td>Runs all statements inside the braces immediately without checking anything first.</td></tr>
+          <tr><td><b>Step 2: <code class="in">while (...);</code></b></td><td>Checks the condition at the bottom. If true, jumps back to <code class="in">do</code>.</td></tr>
+          <tr><td><b>Minimum Runs</b></td><td>Always runs <b>at least 1 time</b>, even if the condition is false from the start.</td></tr>
+          <tr><td><b>Syntax Rule</b></td><td>You <b>must</b> put a semicolon <code class="in">;</code> after <code class="in">while (condition);</code>.</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Example: Asking for a Valid Positive Number</h3>
+        <div class="code"><span class="k">int</span> n;
+
+<span class="k">do</span> {
+    cout &lt;&lt; <span class="s">"Enter a number greater than 0: "</span>;
+    cin &gt;&gt; n;
+} <span class="k">while</span> (n &lt;= 0);   <span class="c">// Semicolon at the end is required!</span>
+
+cout &lt;&lt; <span class="s">"You entered: "</span> &lt;&lt; n;</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Why This Is Useful</div>
+        <ul>
+          <li>The user gets prompted first, enters <code class="in">n</code>, and only if <code class="in">n &lt;= 0</code> does the program ask again.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Two Common Syntax Mistakes</div>
+        <ul>
+          <li>Forgetting the semicolon at <code class="in">} while (n &lt;= 0);</code>.</li>
+          <li>Declaring <code class="in">int n;</code> inside <code class="in">do { ... }</code> instead of above it—variables inside <code class="in">{ }</code> cannot be used in <code class="in">while (...)</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Real-World Comparison — Where We Use while vs. do-while (Slide 06)</span>
+      <span>Slide 05 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: REAL-WORLD COMPARISON: WHILE VS DO-WHILE -->
+  <section class="slide" data-title="WHILE VS DO-WHILE">
+    <div class="eyebrow">06 · Real-World Comparison</div>
+    <h1 class="h1">Where We Use <code class="in">while</code> vs. Where We Use <code class="in">do-while</code></h1>
+    <p class="sub">Both repeat until a condition becomes false. The real-world difference comes down to one simple question: <b>"Can this action happen 0 times, or must it happen at least once?"</b></p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th><code style="color:#93c5fd">while</code> Loop (Check First)</th>
+            <th><code style="color:#fde68a">do-while</code> Loop (Act First)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>When is condition checked?</b></td>
+            <td><b>Before</b> entering the loop</td>
+            <td><b>After</b> running the loop body once</td>
+          </tr>
+          <tr>
+            <td><b>If condition is false initially</b></td>
+            <td>Runs <b>0 times</b> (skips completely)</td>
+            <td>Runs <b>1 time</b>, then stops</td>
+          </tr>
+          <tr>
+            <td><b>Real-World Example 1</b></td>
+            <td><b>Downloading files in a queue:</b> Check if queue is not empty first. If 0 files are queued, download nothing.</td>
+            <td><b>ATM or App Menu:</b> Show the options on screen first, then repeat until the user selects "Exit".</td>
+          </tr>
+          <tr>
+            <td><b>Real-World Example 2</b></td>
+            <td><b>Reading a file line by line:</b> Check if the file has data before reading. If the file is empty, read 0 lines.</td>
+            <td><b>Password / OTP Login Prompt:</b> Ask the user to type their PIN first, then repeat while the PIN is wrong.</td>
+          </tr>
+          <tr>
+            <td><b>Real-World Example 3</b></td>
+            <td><b>Bank withdrawal loop:</b> Check <code class="in">balance &gt;= 500</code> before dispensing cash. If balance is 0, give 0 cash.</td>
+            <td><b>"Play Again?" Game Prompt:</b> Let the player play one round first, then ask <code class="in">while (choice == 'y');</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box info">
+        <div class="pn-title">Rule of Thumb for <code class="in">while</code></div>
+        <ul>
+          <li>Use <code class="in">while</code> when <b>safety requires checking first</b> (empty file, zero balance, empty list, or <code class="in">num &gt; 0</code>).</li>
+        </ul>
+      </div>
+      <div class="pn-box warn">
+        <div class="pn-title">Rule of Thumb for <code class="in">do-while</code></div>
+        <ul>
+          <li>Use <code class="in">do-while</code> when <b>user interaction must happen first</b> (menus, PIN prompts, input validation, or "try again?").</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Common Loop Mistakes &amp; Quick Summary Table (Slide 07)</span>
+      <span>Slide 06 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: COMMON LOOP MISTAKES & SUMMARY TABLE -->
+  <section class="slide" data-title="LOOP MISTAKES">
+    <div class="eyebrow">07 · Debugging &amp; Comparison Summary</div>
+    <h1 class="h1">4 Common Loop Mistakes &amp; All-3-Loops Summary</h1>
+    <p class="sub">Check these four mistakes whenever your loop prints the wrong count or never stops.</p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>Mistake</th>
+            <th>Broken Code</th>
+            <th>What Happens</th>
+            <th>Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>1. Missing Step</b></td>
+            <td><code class="in">int i = 1; while (i &lt;= 5) { cout &lt;&lt; i; }</code></td>
+            <td><code class="in">i</code> stays <code class="in">1</code> forever (infinite loop).</td>
+            <td>Add <code class="in">i++;</code> inside <code class="in">{ }</code>.</td>
+          </tr>
+          <tr>
+            <td><b>2. Wrong Step Direction</b></td>
+            <td><code class="in">for (int i = 1; i &gt; 0; i++)</code></td>
+            <td><code class="in">i</code> grows (<code class="in">1, 2, 3...</code>) and stays <code class="in">&gt; 0</code> forever.</td>
+            <td>Use <code class="in">i &lt;= 10</code> or <code class="in">i--</code>.</td>
+          </tr>
+          <tr>
+            <td><b>3. Extra Semicolon</b></td>
+            <td><code class="in">for (int i = 1; i &lt;= 5; i++); { cout &lt;&lt; i; }</code></td>
+            <td>Semicolon ends an empty loop early.</td>
+            <td>Remove <code class="in">;</code> after <code class="in">)</code>.</td>
+          </tr>
+          <tr>
+            <td><b>4. Off-by-One (<code class="in">&lt;</code> vs <code class="in">&lt;=</code>)</b></td>
+            <td><code class="in">for (int i = 1; i &lt; 5; i++)</code></td>
+            <td>Stops at <code class="in">4</code> instead of <code class="in">5</code> (4 rounds).</td>
+            <td>Use <code class="in">i &lt;= 5</code> for 1 to 5.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Quick Selection Guide</div>
+        <ul>
+          <li><b>Known count (<code class="in">1 to N</code>):</b> <code class="in">for</code></li>
+          <li><b>Unknown count (check first):</b> <code class="in">while</code></li>
+          <li><b>Must run at least once:</b> <code class="in">do-while</code></li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Semicolon Reminder</div>
+        <ul>
+          <li>No <code class="in">;</code> after <code class="in">for (...)</code> or <code class="in">while (...)</code> headers.</li>
+          <li><b>Always</b> put <code class="in">;</code> at the end of <code class="in">do { ... } while (...);</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Class Practice Problems (Slide 08)</span>
+      <span>Slide 07 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 08: CLASS PRACTICE PROBLEMS -->
+  <section class="slide" data-title="PRACTICE PROBLEMS">
+    <div class="eyebrow">08 · Class Practice</div>
+    <h1 class="h1">4 Loop Practice Problems for Class</h1>
+    <p class="sub">Write each program on your own and test both normal inputs and edge cases like <code class="in">0</code> and <code class="in">1</code>.</p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Problem</th>
+            <th>Recommended Loop</th>
+            <th>Test Inputs to Check</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>01</b></td>
+            <td><b>Multiplication Table of <code class="in">N</code></b></td>
+            <td><code class="in">for (int i = 1; i &lt;= 10; i++)</code></td>
+            <td><code class="in">N = 5</code>, <code class="in">N = 0</code></td>
+          </tr>
+          <tr>
+            <td><b>02</b></td>
+            <td><b>Sum of First <code class="in">N</code> Natural Numbers</b></td>
+            <td><code class="in">for</code> loop with <code class="in">sum = 0</code></td>
+            <td><code class="in">N = 5</code> (<code class="in">15</code>), <code class="in">N = 0</code> (<code class="in">0</code>)</td>
+          </tr>
+          <tr>
+            <td><b>03</b></td>
+            <td><b>Count Digits in a Number</b></td>
+            <td><code class="in">while (n &gt; 0) { count++; n /= 10; }</code></td>
+            <td><code class="in">n = 482</code> (<code class="in">3</code>), <code class="in">n = 7</code> (<code class="in">1</code>)</td>
+          </tr>
+          <tr>
+            <td><b>04</b></td>
+            <td><b>Simple Calculator Menu</b></td>
+            <td><code class="in">do { ... } while (choice != 4);</code></td>
+            <td>Press <code class="in">4</code> immediately; try <code class="in">1</code> then <code class="in">4</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Helpful Hint for Sums &amp; Products</div>
+        <ul>
+          <li>Start addition variables at <code class="in">sum = 0;</code> and multiplication variables (like factorial) at <code class="in">prod = 1;</code>.</li>
+        </ul>
+      </div>
+      <div class="pn-box info">
+        <div class="pn-title">→ Ready for the Quiz?</div>
+        <ul>
+          <li>Move to <b>Slide 09</b> to practice 15 simple questions covering <code class="in">for</code>, <code class="in">while</code>, and <code class="in">do-while</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: 15-Question Quiz (Slide 09)</span>
+      <span>Slide 08 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 09: 15-QUESTION QUIZ (SIMPLE & RANDOMIZED OPTIONS) -->
+  <section class="slide" data-title="15-QUESTION QUIZ">
+    <div class="quiz-header">
+      <div>
+        <div class="eyebrow" style="margin-bottom:4px">09 · Class Quiz</div>
+        <h1 class="h1" style="margin:0;font-size:clamp(22px,2.8vw,30px)">15-Question Loops Quiz</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="page-pill bg-asc" id="quizScorePill">Score: 0 / 15</span>
+        <button class="btn" id="resetQuizBtn">Restart Quiz</button>
+      </div>
+    </div>
+
+    <div class="quiz-dots" id="quizDots"></div>
+
+    <div class="quiz-card">
+      <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px" id="quizTopicTag">Question 1 of 15</div>
+      <div class="quiz-q" id="quizQuestion"></div>
+      <pre class="quiz-code" id="quizCode" style="display:none"></pre>
+      <div class="quiz-opts" id="quizOptions"></div>
+      <div class="quiz-exp" id="quizExplanation"></div>
+      <div class="quiz-nav">
+        <button class="btn" id="qPrevBtn">&larr; Previous</button>
+        <span style="font-size:12.5px;font-weight:800;color:var(--muted)" id="quizStatusText">Select an answer</span>
+        <button class="btn" id="qNextBtn" style="background:var(--c-adp)">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Click any number box (1–15) above to jump to a question</span>
+      <span>Slide 09 / 09</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const bar = document.getElementById('progressBar');
+const topCounter = document.getElementById('topCounter');
+const jumpToast = document.getElementById('jumpToast');
+let cur = 0;
+
+function go(n){
+  cur = ((n % slides.length) + slides.length) % slides.length;
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  slides[cur].scrollTop = 0;
+  bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+  const title = slides[cur].dataset.title || '';
+  topCounter.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + ' · ' + title;
+}
+
+document.getElementById('nextBtn').onclick = () => go(cur + 1);
+document.getElementById('prevBtn').onclick = () => go(cur - 1);
+
+function showToast(msg){
+  jumpToast.textContent = msg;
+  jumpToast.classList.add('show');
+  clearTimeout(jumpToast._hideTimer);
+  jumpToast._hideTimer = setTimeout(() => jumpToast.classList.remove('show'), 1000);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') { go(cur + 1); return; }
+  if (e.key === 'ArrowLeft') { go(cur - 1); return; }
+
+  if (/^[1-9]$/.test(e.key)) {
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= slides.length) {
+      go(num - 1);
+      showToast('Slide ' + String(num).padStart(2, '0') + ' · ' + (slides[num - 1].dataset.title || ''));
+    } else {
+      showToast('Slide #' + num + ' out of range (1–' + slides.length + ')');
+    }
+  }
+});
+
+let sx = 0, sy = 0;
+document.querySelector('.stage').addEventListener('touchstart', e => {
+  sx = e.changedTouches[0].screenX;
+  sy = e.changedTouches[0].screenY;
+}, {passive: true});
+
+document.querySelector('.stage').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - sx;
+  const dy = e.changedTouches[0].screenY - sy;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    go(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive: true});
+
+/* Interactive for-Loop Trace Table */
+const nInput = document.getElementById('nInput');
+const traceBody = document.getElementById('traceBody');
+
+function setN(val){
+  nInput.value = val;
+  renderTraceTable();
+}
+
+function renderTraceTable(){
+  let n = parseInt(nInput.value, 10);
+  if (isNaN(n) || n < 0) n = 0;
+  if (n > 10) n = 10;
+
+  let rows = [];
+  let sum = 0;
+  let i = 1;
+  let round = 1;
+
+  while (i <= n) {
+    const oldSum = sum;
+    sum += i;
+    rows.push(`<tr class="run-row">
+      <td>#${round}</td>
+      <td>${i}</td>
+      <td>${i} &lt;= ${n} &rarr; <b>TRUE</b></td>
+      <td>sum = ${oldSum} + ${i}</td>
+      <td><b>${sum}</b></td>
+      <td>i becomes ${i + 1}</td>
+    </tr>`);
+    i++;
+    round++;
+  }
+
+  rows.push(`<tr class="stop-row">
+    <td>Stop</td>
+    <td>${i}</td>
+    <td>${i} &lt;= ${n} &rarr; <b>FALSE</b></td>
+    <td>Loop ends</td>
+    <td>Final: ${sum}</td>
+    <td>—</td>
+  </tr>`);
+
+  traceBody.innerHTML = rows.join('');
+}
+
+nInput.addEventListener('input', renderTraceTable);
+renderTraceTable();
+
+/* ================= 15 SIMPLE QUESTIONS (RANDOMIZED OPTIONS, NEVER ALL AT A) ================= */
+const baseQuizData = [
+  {
+    tag: "Question 1 · for Loop",
+    q: "How many times does this for loop print \"Hello\"?",
+    code: "for (int i = 1; i <= 4; i++) {\n    cout << \"Hello \";\n}",
+    opts: ["3 times", "4 times", "5 times", "0 times"],
+    ans: 1,
+    exp: "i starts at 1 and stops after 4 (1, 2, 3, 4), so it prints 4 times."
+  },
+  {
+    tag: "Question 2 · for Loop",
+    q: "Which three parts are inside the header of a for loop?",
+    code: null,
+    opts: [
+      "Input, Output, Return",
+      "Start, Condition, Step",
+      "If, Else, Switch",
+      "Class, Object, Function"
+    ],
+    ans: 1,
+    exp: "A for loop header has three parts separated by semicolons: Start, Condition, and Step."
+  },
+  {
+    tag: "Question 3 · for Loop Output",
+    q: "What does this loop print?",
+    code: "for (int i = 2; i <= 6; i += 2) {\n    cout << i << \" \";\n}",
+    opts: ["1 2 3 4 5 6", "2 3 4 5 6", "2 4 6", "2 4"],
+    ans: 2,
+    exp: "i starts at 2 and increases by 2 each round: 2, 4, and 6."
+  },
+  {
+    tag: "Question 4 · Reverse for Loop",
+    q: "What does this countdown loop print?",
+    code: "for (int i = 3; i >= 1; i--) {\n    cout << i << \" \";\n}",
+    opts: ["1 2 3", "3 2 1 0", "3 2", "3 2 1"],
+    ans: 3,
+    exp: "i starts at 3 and decreases by 1 each round until it reaches 1."
+  },
+  {
+    tag: "Question 5 · while Loop",
+    q: "When does a while loop check its condition?",
+    code: null,
+    opts: [
+      "At the end of each round",
+      "Before each round starts",
+      "Only once after the loop finishes",
+      "Never"
+    ],
+    ans: 1,
+    exp: "A while loop checks the condition at the top before running the body."
+  },
+  {
+    tag: "Question 6 · while Loop Output",
+    q: "What does this code print?",
+    code: "int x = 10;\nwhile (x < 5) {\n    cout << x;\n    x++;\n}",
+    opts: ["10", "5", "Nothing", "10 11 12"],
+    ans: 2,
+    exp: "10 < 5 is false at the very beginning, so the while loop skips its body and prints nothing."
+  },
+  {
+    tag: "Question 7 · Infinite Loop",
+    q: "What happens if you forget i++ inside a while loop?",
+    code: "int i = 1;\nwhile (i <= 3) {\n    cout << i;\n}",
+    opts: [
+      "It prints 1 2 3",
+      "It prints nothing",
+      "It runs forever (infinite loop)",
+      "It gives a syntax error"
+    ],
+    ans: 2,
+    exp: "Without i++, i stays 1 forever and i <= 3 never becomes false."
+  },
+  {
+    tag: "Question 8 · do-while Loop",
+    q: "What is the minimum number of times a do-while loop runs?",
+    code: null,
+    opts: ["0 times", "2 times", "1 time", "10 times"],
+    ans: 2,
+    exp: "A do-while loop runs its body first and checks the condition at the bottom, so it always runs at least 1 time."
+  },
+  {
+    tag: "Question 9 · do-while Output",
+    q: "What does this do-while loop print?",
+    code: "int x = 8;\ndo {\n    cout << x;\n} while (x < 5);",
+    opts: ["Nothing", "5", "8", "0"],
+    ans: 2,
+    exp: "The body runs first and prints 8. Then 8 < 5 is checked, found false, and the loop stops."
+  },
+  {
+    tag: "Question 10 · do-while Syntax",
+    q: "Which symbol is required at the very end of a do-while loop?",
+    code: "do {\n    cout << \"Hi\";\n} while (false)__",
+    opts: ["Colon :", "Comma ,", "Semicolon ;", "Period ."],
+    ans: 2,
+    exp: "A do-while loop always ends with a semicolon right after while (...);."
+  },
+  {
+    tag: "Question 11 · Real-World Use of do-while",
+    q: "Which real-world task is best suited for a do-while loop?",
+    code: null,
+    opts: [
+      "Printing numbers from 1 to 100",
+      "Reading lines from an empty file",
+      "Showing an ATM menu at least once until the user picks Exit",
+      "Counting from 10 down to 1"
+    ],
+    ans: 2,
+    exp: "An ATM menu must be shown at least once before checking what option the user selected."
+  },
+  {
+    tag: "Question 12 · Real-World Use of while",
+    q: "Which real-world task is best suited for a while loop?",
+    code: null,
+    opts: [
+      "Asking a user to guess a password at least once",
+      "Checking if a download queue has files before downloading",
+      "Showing a game screen before asking 'Play again?'",
+      "Printing a 10-row multiplication table"
+    ],
+    ans: 1,
+    exp: "If the download queue is empty (0 files), a while loop checks first and skips downloading."
+  },
+  {
+    tag: "Question 13 · Choosing for Loop",
+    q: "Which loop is cleanest when you already know you want to repeat an action 10 times?",
+    code: null,
+    opts: ["do-while loop", "for loop", "switch statement", "if-else statement"],
+    ans: 1,
+    exp: "When the exact count (like 1 to 10) is known, a for loop keeps start, condition, and step on one line."
+  },
+  {
+    tag: "Question 14 · Loop Tracing",
+    q: "What is the final value of sum after this loop finishes?",
+    code: "int sum = 0;\nfor (int i = 1; i <= 3; i++) {\n    sum += i;\n}",
+    opts: ["3", "4", "6", "10"],
+    ans: 2,
+    exp: "sum adds 1 + 2 + 3, which equals 6."
+  },
+  {
+    tag: "Question 15 · Counter Value After Loop",
+    q: "What does this code print?",
+    code: "int i = 1;\nwhile (i <= 3) {\n    i++;\n}\ncout << i;",
+    opts: ["3", "2", "4", "1"],
+    ans: 2,
+    exp: "When i is 3, i++ turns it into 4. Then 4 <= 3 is false, so the loop ends and prints 4."
+  }
+];
+
+let quizData = [];
+let qIdx = 0;
+let userAnswers = [];
+
+function buildShuffledQuiz(avoidIndexZero){
+  quizData = baseQuizData.map(item => {
+    const paired = item.opts.map((text, idx) => ({text, isCorrect: idx === item.ans}));
+    // Fisher-Yates shuffle
+    for (let i = paired.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [paired[i], paired[j]] = [paired[j], paired[i]];
+    }
+    // Ensure option A (index 0) is never the correct slot when avoidIndexZero is true
+    if (avoidIndexZero && paired[0].isCorrect) {
+      const swapWith = 1 + Math.floor(Math.random() * 3); // 1, 2, or 3 (B, C, or D)
+      [paired[0], paired[swapWith]] = [paired[swapWith], paired[0]];
+    }
+    return {
+      tag: item.tag,
+      q: item.q,
+      code: item.code,
+      opts: paired.map(p => p.text),
+      ans: paired.findIndex(p => p.isCorrect),
+      exp: item.exp
+    };
+  });
+  userAnswers = new Array(quizData.length).fill(null);
+  qIdx = 0;
+}
+
+const quizDotsEl = document.getElementById('quizDots');
+const quizTopicTag = document.getElementById('quizTopicTag');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizCode = document.getElementById('quizCode');
+const quizOptions = document.getElementById('quizOptions');
+const quizExplanation = document.getElementById('quizExplanation');
+const quizScorePill = document.getElementById('quizScorePill');
+const quizStatusText = document.getElementById('quizStatusText');
+
+function renderQuiz(){
+  const item = quizData[qIdx];
+  const score = userAnswers.reduce((acc, a, i) => acc + (a === quizData[i].ans ? 1 : 0), 0);
+  quizScorePill.textContent = `Score: ${score} / ${quizData.length}`;
+
+  quizDotsEl.innerHTML = '';
+  quizData.forEach((qd, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-dot' + (i === qIdx ? ' current' : '');
+    if (userAnswers[i] !== null) {
+      b.classList.add(userAnswers[i] === qd.ans ? 'correct' : 'wrong');
+    }
+    b.textContent = i + 1;
+    b.onclick = () => { qIdx = i; renderQuiz(); };
+    quizDotsEl.appendChild(b);
+  });
+
+  quizTopicTag.textContent = `${item.tag}  ·  Question ${qIdx + 1} of ${quizData.length}`;
+  quizQuestion.textContent = item.q;
+  if (item.code) {
+    quizCode.style.display = 'block';
+    quizCode.textContent = item.code;
+  } else {
+    quizCode.style.display = 'none';
+  }
+
+  quizOptions.innerHTML = '';
+  const chosen = userAnswers[qIdx];
+  item.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = String.fromCharCode(65 + idx) + '. ' + optText;
+    if (chosen !== null) {
+      btn.disabled = true;
+      if (idx === item.ans) btn.classList.add('opt-right');
+      else if (idx === chosen) btn.classList.add('opt-wrong');
+    } else {
+      btn.onclick = () => {
+        userAnswers[qIdx] = idx;
+        renderQuiz();
+      };
+    }
+    quizOptions.appendChild(btn);
+  });
+
+  if (chosen !== null) {
+    quizExplanation.classList.add('show');
+    const prefix = chosen === item.ans ? 'Correct! ' : 'Not quite. ';
+    quizExplanation.innerHTML = `<b>${prefix}</b>${item.exp}`;
+    quizStatusText.textContent = chosen === item.ans ? 'Well done!' : 'Check the explanation above';
+  } else {
+    quizExplanation.classList.remove('show');
+    quizStatusText.textContent = 'Select an answer';
+  }
+}
+
+document.getElementById('qPrevBtn').onclick = () => {
+  qIdx = (qIdx - 1 + quizData.length) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('qNextBtn').onclick = () => {
+  qIdx = (qIdx + 1) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('resetQuizBtn').onclick = () => {
+  buildShuffledQuiz(true);
+  renderQuiz();
+};
+
+buildShuffledQuiz(true);
+renderQuiz();
+go(0);
+</script>
+</body>
+</html>

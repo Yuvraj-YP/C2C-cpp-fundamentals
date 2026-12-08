@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C2C · Unit 02 (Session 07): Combining Rules, Flat Checks &amp; Intro to switch</title>
+<style>
+:root{
+  --bg:#f8f9fa;
+  --paper:#ffffff;
+  --ink:#0b0f17;
+  --muted:#334155;
+  --border:#0b0f17;
+  --shadow:4px 4px 0 #0b0f17;
+  --shadow-lg:7px 7px 0 #0b0f17;
+  --c-seq:#dbeafe;
+  --c-adp:#fef3c7;
+  --c-asc:#dcfce7;
+  --c-uno:#ede9fe;
+  --c-sky:#e0f2fe;
+  --c-red:#fee2e2;
+  --c-slate:#f1f5f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+.topbar{
+  height:60px;padding:0 18px;background:var(--paper);
+  border-bottom:3px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.brand{font-weight:900;letter-spacing:.06em;font-size:14px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.brand-badge{background:#0b0f17;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px}
+.top-right{display:flex;align-items:center;gap:10px}
+.key-hint{
+  font-size:12px;font-weight:800;color:var(--muted);background:var(--c-slate);
+  border:2px solid var(--border);padding:4px 10px;border-radius:8px
+}
+.page-pill{
+  background:var(--c-adp);border:2.5px solid var(--border);box-shadow:3px 3px 0 var(--border);
+  padding:4px 12px;border-radius:8px;font-weight:800;font-size:13px;white-space:nowrap
+}
+.progress-track{height:6px;background:#e2e8f0;border-bottom:2px solid var(--border)}
+.progress-fill{height:100%;width:0;background:#0b0f17;transition:width .25s ease}
+
+.stage{
+  height:calc(100dvh - 66px);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px 82px;position:relative
+}
+.slide{
+  display:none;width:min(100%,1100px);max-height:100%;overflow-y:auto;
+  background:var(--paper);border:3px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow-lg);padding:clamp(18px,2.8vw,34px);
+  -webkit-overflow-scrolling:touch
+}
+.slide.active{display:block;animation:pop .18s ease}
+@keyframes pop{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.eyebrow{
+  display:inline-block;background:#0b0f17;color:#fff;font-size:11px;
+  font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;margin-bottom:8px
+}
+.h1{font-size:clamp(24px,3.4vw,38px);line-height:1.12;margin:4px 0 8px;font-weight:900;letter-spacing:-.025em}
+.sub{font-size:15px;color:var(--muted);margin:0 0 14px;font-weight:600}
+
+/* Flowchart Taxonomy Styles */
+.flow-wrap{display:flex;flex-direction:column;align-items:center;margin:10px 0 6px}
+.flow-root{
+  background:#0b0f17;color:#fff;border:3px solid var(--border);
+  padding:10px 28px;border-radius:12px;font-weight:900;font-size:17px;
+  letter-spacing:.06em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.flow-stem{width:3px;height:18px;background:var(--border)}
+.flow-bar{width:76%;height:3px;background:var(--border);position:relative}
+.flow-cols{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%
+}
+.flow-col{display:flex;flex-direction:column;align-items:center}
+.flow-drop{width:3px;height:16px;background:var(--border)}
+.pillar-node{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  padding:10px;text-align:center;font-weight:900;font-size:14.5px;
+  letter-spacing:.04em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.leaf-box{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  background:#fff;padding:11px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:8px
+}
+.leaf-item{
+  border:2.5px solid var(--border);border-radius:8px;padding:8px 10px;
+  font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:13px;
+  text-align:center;cursor:pointer;transition:transform .1s
+}
+.leaf-item:hover{transform:translate(-1px,-1px)}
+.leaf-item small{display:block;font-family:system-ui,sans-serif;font-size:11px;font-weight:700;color:var(--muted)}
+
+.bg-seq{background:var(--c-seq)}
+.bg-adp{background:var(--c-adp)}
+.bg-asc{background:var(--c-asc)}
+.bg-uno{background:var(--c-uno)}
+.bg-sky{background:var(--c-sky)}
+.bg-red{background:var(--c-red)}
+.bg-slate{background:var(--c-slate)}
+
+/* Technical Spec Grid */
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.b-card{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  box-shadow:var(--shadow);background:var(--paper);min-width:0
+}
+.b-card h3{margin:0 0 8px;font-size:15.5px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.spec-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.spec-table td{padding:7px 8px;border-bottom:2px solid #e2e8f0;vertical-align:top}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table td:first-child{font-weight:900;width:36%;color:var(--ink);white-space:nowrap}
+
+.code{
+  background:#0f172a;color:#f8fafc;border:3px solid var(--border);
+  padding:12px 14px;border-radius:12px;overflow-x:auto;
+  font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:0
+}
+.code .c{color:#94a3b8}.code .k{color:#7dd3fc}.code .s{color:#86efac}
+
+/* Possible vs Not Possible */
+.pn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pn-box{
+  border:3px solid var(--border);border-radius:12px;padding:11px 14px;
+  box-shadow:3px 3px 0 var(--border)
+}
+.pn-box.yes{background:var(--c-asc)}
+.pn-box.no{background:var(--c-red)}
+.pn-title{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.pn-box ul{margin:0;padding-left:18px;font-size:13.5px;font-weight:600}
+.pn-box li{margin-bottom:3px}
+
+/* Overview Table */
+.tbl-wrap{width:100%;overflow-x:auto;border:3px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin-top:10px}
+table.master{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;background:#fff}
+table.master th,table.master td{border-bottom:2px solid var(--border);border-right:2px solid var(--border);padding:9px 11px;text-align:left}
+table.master th:last-child,table.master td:last-child{border-right:none}
+table.master tr:last-child td{border-bottom:none}
+table.master th{background:#0b0f17;color:#fff;font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+
+/* Interactive Logic Gate & Guard Tester */
+.sim-box{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  background:var(--c-slate);box-shadow:var(--shadow);margin-top:10px
+}
+.sim-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
+.chk-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;
+  border:2.5px solid var(--border);border-radius:9px;background:#fff;
+  font-weight:800;font-size:13.5px;cursor:pointer;box-shadow:2px 2px 0 var(--border)
+}
+.chk-pill input{width:17px;height:17px;accent-color:#0b0f17;cursor:pointer}
+.btn{
+  border:2.5px solid var(--border);background:#fff;color:var(--ink);
+  padding:6px 12px;border-radius:8px;font-weight:800;font-size:13px;
+  cursor:pointer;box-shadow:3px 3px 0 var(--border)
+}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
+.branch-step{
+  padding:9px 12px;border:2px solid var(--border);border-radius:8px;
+  background:#fff;margin-bottom:7px;font-family:ui-monospace,Consolas,monospace;
+  font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px
+}
+.branch-step.hit{background:var(--c-asc);border-width:3px}
+.branch-step.miss{background:var(--c-red);opacity:.88}
+.branch-step.skip{background:#f8fafc;color:#64748b;border-style:dashed}
+
+/* Interactive Quiz Styles */
+.quiz-header{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  margin-bottom:10px
+}
+.quiz-dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.q-dot{
+  width:30px;height:30px;border-radius:8px;border:2.5px solid var(--border);
+  background:#fff;font-weight:900;font-size:12px;cursor:pointer;box-shadow:2px 2px 0 var(--border)
+}
+.q-dot.current{outline:3px solid #2563eb;outline-offset:1px}
+.q-dot.correct{background:var(--c-asc)}
+.q-dot.wrong{background:var(--c-red)}
+.quiz-card{
+  border:3px solid var(--border);border-radius:14px;padding:18px;
+  background:var(--c-slate);box-shadow:var(--shadow)
+}
+.quiz-q{font-size:17px;font-weight:900;margin:0 0 12px;line-height:1.35}
+.quiz-code{
+  background:#0f172a;color:#f8fafc;border:2.5px solid var(--border);
+  padding:10px 12px;border-radius:10px;font:13px/1.45 ui-monospace,Consolas,monospace;
+  white-space:pre;margin:0 0 12px;overflow-x:auto
+}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{
+  text-align:left;padding:11px 14px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer;
+  box-shadow:3px 3px 0 var(--border);transition:transform .08s
+}
+.opt-btn:hover:not(:disabled){background:var(--c-sky);transform:translate(-1px,-1px)}
+.opt-btn:disabled{cursor:default}
+.opt-btn.opt-right{background:var(--c-asc);font-weight:800}
+.opt-btn.opt-wrong{background:var(--c-red);font-weight:800}
+.quiz-exp{
+  margin-top:12px;padding:10px 13px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font-size:13.5px;font-weight:600;display:none
+}
+.quiz-exp.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+
+/* Jump Toast & Nav */
+.jump-toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#0b0f17;color:#fff;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  padding:8px 18px;border-radius:10px;font-weight:900;font-size:14px;
+  letter-spacing:.05em;z-index:100;display:none
+}
+.jump-toast.show{display:block}
+.nav-btn{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:48px;height:48px;border-radius:12px;border:3px solid var(--border);
+  background:#fff;box-shadow:var(--shadow);font-size:26px;font-weight:900;
+  cursor:pointer;color:var(--ink);display:grid;place-items:center;z-index:20
+}
+.nav-btn:hover{background:var(--c-adp)}
+#prevBtn{left:18px}#nextBtn{right:18px}
+.footer-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-top:14px;padding-top:10px;border-top:2px solid #e2e8f0;
+  font-size:12.5px;font-weight:700;color:var(--muted)
+}
+code.in{background:var(--c-slate);border:1.5px solid var(--border);padding:1px 6px;border-radius:5px;font:12.5px ui-monospace,Consolas,monospace;font-weight:700}
+
+@media(max-width:860px){
+  .flow-bar{display:none}
+  .flow-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid,.quiz-opts{grid-template-columns:1fr}
+  .key-hint{display:none}
+}
+@media(max-width:680px){
+  .topbar{height:56px;padding:0 12px}
+  .brand{font-size:12px}
+  .stage{height:calc(100dvh - 62px);padding:10px 10px 66px;align-items:stretch}
+  .slide{padding:16px 14px;border-radius:14px}
+  .flow-cols,.pn-grid{grid-template-columns:1fr}
+  .nav-btn{top:auto;bottom:10px;transform:none;width:46px;height:44px;font-size:22px}
+  #prevBtn{left:14px}#nextBtn{right:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-badge">C2C</span> UNIT 02 · COMBINING RULES &amp; SWITCH INTRO</div>
+  <div class="top-right">
+    <span class="key-hint">Keys: 1–9 to jump</span>
+    <div class="page-pill" id="topCounter">01 / 09 · OVERVIEW</div>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+<div class="jump-toast" id="jumpToast">Slide</div>
+
+<main class="stage">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous slide">‹</button>
+  <button class="nav-btn" id="nextBtn" aria-label="Next slide">›</button>
+
+  <!-- SLIDE 01: SIMPLE ROADMAP -->
+  <section class="slide active" data-title="OVERVIEW">
+    <div class="eyebrow">01 · Unit 02 · Session 07 (Wed, 02 Dec 2026)</div>
+    <h1 class="h1">Combining Rules (<code class="in">&amp;&amp;</code>, <code class="in">||</code>, <code class="in">!</code>), Flat Checks &amp; <code class="in">switch</code> Intro</h1>
+    <p class="sub">Today we learn how to combine conditions cleanly, stop bad inputs early without deep stairs, and get a head start on <code class="in">switch</code> menus for tomorrow!</p>
+
+    <div class="flow-wrap">
+      <div class="flow-root">CLEAN DECISION MAKING IN C++</div>
+      <div class="flow-stem"></div>
+      <div class="flow-bar"></div>
+      <div class="flow-cols">
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-seq">1. Joining Rules</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-seq" onclick="go(1)">&amp;&amp; (AND) / || (OR)<small>Join two or more checks</small></div>
+            <div class="leaf-item bg-seq" onclick="go(2)">Early Stop Rule<small>Safe divide-by-zero guard</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-asc">2. Flat Checks</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-asc" onclick="go(3)">No Deep Stairs<small>Reject bad cases first</small></div>
+            <div class="leaf-item bg-asc" onclick="go(4)">Live ATM Tester<small>Toggle switches &amp; trace</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-uno">3. Intro to switch</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-uno" onclick="go(5)">switch &amp; case<small>Clean menu choices</small></div>
+            <div class="leaf-item bg-uno" onclick="go(6)">break &amp; default<small>Preview for tomorrow</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-adp">4. Tasks &amp; Quiz</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-sky" onclick="go(7)">Priority &amp; Tasks<small>&& before || + 4 drills</small></div>
+            <div class="leaf-item bg-adp" onclick="go(8)">15-Question Quiz<small>Includes switch warm-up!</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ What You Will Learn Today</div>
+        <ul>
+          <li>How to join multiple rules with <code class="in">&amp;&amp;</code>, <code class="in">||</code>, and <code class="in">!</code> and flatten ugly nested <code class="in">if</code> stairs.</li>
+          <li>First look at <code class="in">switch</code>, <code class="in">case</code>, <code class="in">break</code>, and <code class="in">default</code> so tomorrow's class feels effortless.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Coming Tomorrow (Session 08)</div>
+        <ul>
+          <li>Deep dive into <code class="in">switch</code> menus, intentional case grouping, and when <code class="in">if-else</code> beats <code class="in">switch</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Click any card above or press keys 1–9 · Slide 09 has a 15-question quiz</span>
+      <span>Slide 01 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: AND, OR, NOT IN PLAIN ENGLISH -->
+  <section class="slide" data-title="AND · OR · NOT">
+    <div class="eyebrow">02 · Joining Multiple Checks</div>
+    <h1 class="h1">The Three Rule-Joiners: <code class="in">&amp;&amp;</code>, <code class="in">||</code>, and <code class="in">!</code></h1>
+    <p class="sub">Instead of writing an <code class="in">if</code> inside another <code class="in">if</code>, combine your checks on a single clear line.</p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Plain Meaning</th>
+            <th>When Is It True?</th>
+            <th>Everyday Code Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="in">&amp;&amp;</code></td>
+            <td><b>AND</b> (Both needed)</td>
+            <td>Only when <b>BOTH</b> the left check and right check are true.</td>
+            <td><code class="in">if (hasTicket &amp;&amp; hasID)</code> &rarr; Enter cinema</td>
+          </tr>
+          <tr>
+            <td><code class="in">||</code></td>
+            <td><b>OR</b> (Either works)</td>
+            <td>When <b>AT LEAST ONE</b> check (left, right, or both) is true.</td>
+            <td><code class="in">if (isSunday || isHoliday)</code> &rarr; Day off!</td>
+          </tr>
+          <tr>
+            <td><code class="in">!</code></td>
+            <td><b>NOT</b> (Flip answer)</td>
+            <td>Flips <code class="in">true</code> into <code class="in">false</code>, and <code class="in">false</code> into <code class="in">true</code>.</td>
+            <td><code class="in">if (!isRaining)</code> &rarr; Go outside</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Keyboard Tip</div>
+        <ul>
+          <li>The <code class="in">|</code> character is right above the <b>Enter</b> key (<code class="in">Shift + \</code>). Press it twice for <code class="in">||</code>.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Common Beginner Slip-Up</div>
+        <ul>
+          <li>Always write the full check on both sides: write <code class="in">x == 5 || x == 10</code>, <b>never</b> <code class="in">x == 5 || 10</code>!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: How C++ takes smart shortcuts when checking && and || (Slide 03)</span>
+      <span>Slide 02 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: EARLY STOP SHORTCUT -->
+  <section class="slide" data-title="EARLY STOP RULE">
+    <div class="eyebrow">03 · How C++ Saves Work</div>
+    <h1 class="h1">The Early-Stop Shortcut (<code class="in">&amp;&amp;</code> and <code class="in">||</code>)</h1>
+    <p class="sub">C++ always reads from <b>left to right</b>. The moment it already knows the final answer, it stops and skips the second check completely.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-adp">
+        <h3>Two Rules to Remember</h3>
+        <table class="spec-table">
+          <tr><td>With <code class="in">A &amp;&amp; B</code></td><td>If <code class="in">A</code> is <b>false</b>, both can never be true &rarr; C++ skips <code class="in">B</code>!</td></tr>
+          <tr><td>With <code class="in">A || B</code></td><td>If <code class="in">A</code> is <b>true</b>, at least one is already true &rarr; C++ skips <code class="in">B</code>!</td></tr>
+          <tr><td>Why It Helps</td><td>Put your <b>safety check first</b> (on the left) so risky math on the right never runs on bad numbers.</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Protecting Against Divide-by-Zero</h3>
+        <div class="code"><span class="k">int</span> totalMarks = 450, subjects = 0;
+
+<span class="c">// SAFE: (subjects != 0) is false, so C++ STOPS here!</span>
+<span class="c">// It never tries to divide by 0 on the right side.</span>
+<span class="k">if</span> (subjects != 0 &amp;&amp; (totalMarks / subjects) &gt;= 40) {
+    cout &lt;&lt; <span class="s">"Passed!"</span>;
+} <span class="k">else</span> {
+    cout &lt;&lt; <span class="s">"Cannot calculate average"</span>;
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Put Safety Checks on the Left</div>
+        <ul>
+          <li>Always write <code class="in">subjects != 0 &amp;&amp; (total / subjects) &gt;= 40</code>—safety guard on the left, math on the right.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Danger if Reversed</div>
+        <ul>
+          <li>If you put <code class="in">(total / subjects) &gt;= 40 &amp;&amp; subjects != 0</code>, C++ divides by zero first and crashes!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Turning deep nested stairs into clean flat checks (Slide 04)</span>
+      <span>Slide 03 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: FLATTENING NESTED STAIRS -->
+  <section class="slide" data-title="FLAT CHECKS">
+    <div class="eyebrow">04 · Clean Code Structure</div>
+    <h1 class="h1">Stop Building Deep <code class="in">if</code> Stairs — Use Flat Checks</h1>
+    <p class="sub">When you put an <code class="in">if</code> inside an <code class="in">if</code> inside an <code class="in">if</code>, your code drifts across the screen and becomes hard to read. Reject bad cases early instead!</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-red">
+        <h3>✕ Hard to Read (Deep Stairs)</h3>
+        <div class="code"><span class="k">if</span> (cardInserted) {
+    <span class="k">if</span> (pinCorrect) {
+        <span class="k">if</span> (balance &gt;= amount) {
+            cout &lt;&lt; <span class="s">"Cash dispensed!"</span>;
+        } <span class="k">else</span> {
+            cout &lt;&lt; <span class="s">"Low balance"</span>;
+        }
+    } <span class="k">else</span> {
+        cout &lt;&lt; <span class="s">"Wrong PIN"</span>;
+    }
+} <span class="k">else</span> {
+    cout &lt;&lt; <span class="s">"Insert card first"</span>;
+}</div>
+      </div>
+
+      <div class="b-card bg-asc">
+        <h3>✓ Easy to Read (Flat Early-Exit Checks)</h3>
+        <div class="code"><span class="k">if</span> (!cardInserted) {
+    cout &lt;&lt; <span class="s">"Insert card first"</span>;
+    <span class="k">return</span> 0;
+}
+<span class="k">if</span> (!pinCorrect) {
+    cout &lt;&lt; <span class="s">"Wrong PIN"</span>;
+    <span class="k">return</span> 0;
+}
+<span class="k">if</span> (balance &lt; amount) {
+    cout &lt;&lt; <span class="s">"Low balance"</span>;
+    <span class="k">return</span> 0;
+}
+cout &lt;&lt; <span class="s">"Cash dispensed!"</span>;</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Why Flat Checks Are Better</div>
+        <ul>
+          <li>Each error message sits right next to its own check—no matching curly braces five lines below!</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Avoid 3+ Levels of Nesting</div>
+        <ul>
+          <li>If your code looks like a sideways pyramid (<code class="in">&gt;</code>), flip the checks with <code class="in">!</code> and stop early.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Interactive ATM Flat-Check Tester (Slide 05)</span>
+      <span>Slide 04 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: INTERACTIVE ATM TESTER -->
+  <section class="slide" data-title="LIVE ATM TESTER">
+    <div class="eyebrow">05 · Interactive Walkthrough</div>
+    <h1 class="h1">Test the Flat ATM Checks Live</h1>
+    <p class="sub">Toggle the checkboxes below to see how flat checks catch problems one by one and stop immediately when something is missing.</p>
+
+    <div class="sim-box">
+      <div class="sim-controls">
+        <label class="chk-pill"><input type="checkbox" id="chkCard" checked> Card Inserted</label>
+        <label class="chk-pill"><input type="checkbox" id="chkPin" checked> PIN Correct</label>
+        <label class="chk-pill"><input type="checkbox" id="chkBal"> Enough Balance</label>
+        <button class="btn" onclick="setAtm(false,false,false)">All Off</button>
+        <button class="btn" onclick="setAtm(true,true,true)">All Valid</button>
+      </div>
+
+      <div id="atmTrace"></div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Sneak Peek at Tomorrow's Topic — switch Statements (Slide 06)</span>
+      <span>Slide 05 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: INTRO TO SWITCH CASES (TOMORROW'S PREP) -->
+  <section class="slide" data-title="INTRO TO SWITCH">
+    <div class="eyebrow">06 · Tomorrow's Warm-Up · Intro to switch</div>
+    <h1 class="h1">Sneak Peek: Clean Menus with <code class="in">switch</code></h1>
+    <p class="sub">When you are checking <b>one single variable</b> against exact fixed values (like <code class="in">1, 2, 3</code> or <code class="in">'A', 'B', 'C'</code>), <code class="in">switch</code> is much cleaner than writing ten <code class="in">else if (choice == ...)</code> lines!</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-uno">
+        <h3>The 4 Building Blocks of <code class="in">switch</code></h3>
+        <table class="spec-table">
+          <tr><td><code class="in">switch (var)</code></td><td>The single <code class="in">int</code> or <code class="in">char</code> variable you want to check</td></tr>
+          <tr><td><code class="in">case value:</code></td><td>Jumps straight to the matching value (note the colon <code class="in">:</code>)</td></tr>
+          <tr><td><code class="in">break;</code></td><td>Exits the <code class="in">switch</code> block immediately so it doesn't run the next case</td></tr>
+          <tr><td><code class="in">default:</code></td><td>Backup option (just like <code class="in">else</code>) when no <code class="in">case</code> matches</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Simple Vending Machine Example</h3>
+        <div class="code"><span class="k">int</span> choice;
+cin &gt;&gt; choice;
+
+<span class="k">switch</span> (choice) {
+    <span class="k">case</span> 1:
+        cout &lt;&lt; <span class="s">"Dispensing Tea"</span>;
+        <span class="k">break</span>;
+    <span class="k">case</span> 2:
+        cout &lt;&lt; <span class="s">"Dispensing Coffee"</span>;
+        <span class="k">break</span>;
+    <span class="k">default</span>:
+        cout &lt;&lt; <span class="s">"Invalid button!"</span>;
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ When to Use <code class="in">switch</code></div>
+        <ul>
+          <li>Menu choices (<code class="in">1, 2, 3</code>), day numbers (<code class="in">1–7</code>), calculator operators (<code class="in">'+'</code>, <code class="in">'-'</code>, <code class="in">'*'</code>, <code class="in">'/'</code>), or single letter grades.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ What <code class="in">switch</code> Cannot Do</div>
+        <ul>
+          <li>Cannot check ranges like <code class="in">case marks &gt;= 90:</code> and cannot test <code class="in">double</code> or <code class="in">string</code>—use <code class="in">if-else</code> for ranges!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: The golden rule of break; inside switch (Slide 07)</span>
+      <span>Slide 06 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: SWITCH BREAK & FALL-THROUGH -->
+  <section class="slide" data-title="SWITCH BREAK RULE">
+    <div class="eyebrow">07 · Tomorrow's Warm-Up · Don't Forget break;</div>
+    <h1 class="h1">Why <code class="in">break;</code> Is Essential in <code class="in">switch</code></h1>
+    <p class="sub">If you forget <code class="in">break;</code> at the end of a <code class="in">case</code>, C++ keeps sliding straight down into the next case below it!</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-red">
+        <h3>✕ Forgot <code class="in">break;</code> (Slides Down!)</h3>
+        <div class="code"><span class="k">int</span> day = 1;
+
+<span class="k">switch</span> (day) {
+    <span class="k">case</span> 1:
+        cout &lt;&lt; <span class="s">"Monday "</span>;   <span class="c">// No break! Keeps sliding down...</span>
+    <span class="k">case</span> 2:
+        cout &lt;&lt; <span class="s">"Tuesday "</span>;  <span class="c">// Also prints!</span>
+        <span class="k">break</span>;
+}
+<span class="c">// Output: Monday Tuesday</span></div>
+      </div>
+
+      <div class="b-card bg-asc">
+        <h3>✓ Intentional Grouping (Weekend Check)</h3>
+        <div class="code"><span class="k">int</span> day = 6;
+
+<span class="k">switch</span> (day) {
+    <span class="k">case</span> 6:
+    <span class="k">case</span> 7:
+        cout &lt;&lt; <span class="s">"Weekend! No class."</span>;
+        <span class="k">break</span>;
+    <span class="k">default</span>:
+        cout &lt;&lt; <span class="s">"Weekday! Study time."</span>;
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Smart Trick</div>
+        <ul>
+          <li>Stacking empty cases (<code class="in">case 6: case 7:</code>) lets multiple choices share the exact same action cleanly!</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Most Common <code class="in">switch</code> Bug</div>
+        <ul>
+          <li>Forgetting <code class="in">break;</code> after a normal case—always write <code class="in">case X: ... break;</code> together as a pair.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Priority (&& before ||) &amp; Today's 4 Practice Tasks (Slide 08)</span>
+      <span>Slide 07 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 08: OPERATOR PRIORITY (&amp;&amp; BEFORE ||) & TODAY'S TASKS -->
+  <section class="slide" data-title="ORDER &amp; DRILLS">
+    <div class="eyebrow">08 · Priority &amp; Today's Practice</div>
+    <h1 class="h1"><code class="in">&amp;&amp;</code> Runs Before <code class="in">||</code> + Today's 4 Tasks</h1>
+    <p class="sub">Just like multiplication (<code class="in">*</code>) runs before addition (<code class="in">+</code>), C++ always groups <code class="in">&amp;&amp;</code> before <code class="in">||</code>. Use round brackets <code class="in">( )</code> so your intent is 100% clear!</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-sky">
+        <h3>Brackets Save Bugs</h3>
+        <div class="code"><span class="c">// Discount rule: Student OR Senior, AND has Coupon</span>
+
+<span class="c">// BUG: C++ reads this as: isStudent || (isSenior &amp;&amp; hasCoupon)</span>
+<span class="k">if</span> (isStudent || isSenior &amp;&amp; hasCoupon) { ... }
+
+<span class="c">// CLEAR &amp; SAFE: Always add round brackets around ||</span>
+<span class="k">if</span> ((isStudent || isSenior) &amp;&amp; hasCoupon) {
+    cout &lt;&lt; <span class="s">"20% Discount Applied!"</span>;
+}</div>
+      </div>
+
+      <div class="b-card bg-adp">
+        <h3>Today's 4 Practice Tasks (Blank Screen)</h3>
+        <table class="spec-table">
+          <tr><td><b>1. Flat Login</b></td><td>Check <code class="in">userExists</code>, <code class="in">passwordMatch</code>, and <code class="in">!isLocked</code> using flat early checks (no nested <code class="in">if</code>s).</td></tr>
+          <tr><td><b>2. Movie Ticket</b></td><td>Free if <code class="in">age &lt; 5 || age &gt;= 65</code>; half price if <code class="in">isStudent &amp;&amp; isWeekday</code>; else full price.</td></tr>
+          <tr><td><b>3. Safe Division</b></td><td>Take <code class="in">a, b, k</code>. Check <code class="in">b != 0 &amp;&amp; a % b == 0 &amp;&amp; (a / b) &gt; k</code> safely without crashing on <code class="in">b = 0</code>.</td></tr>
+          <tr><td><b>4. Mini Calculator</b></td><td>Warm-up for tomorrow: take <code class="in">a, op, b</code> and use <code class="in">switch (op)</code> for <code class="in">'+'</code>, <code class="in">'-'</code>, <code class="in">'*'</code>, <code class="in">'/'</code>!</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: 15-Question Plain-English Quiz on Slide 09 (includes switch questions!)</span>
+      <span>Slide 08 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 09: 15-QUESTION QUIZ IN PLAIN ENGLISH -->
+  <section class="slide" data-title="15-QUESTION QUIZ">
+    <div class="quiz-header">
+      <div>
+        <div class="eyebrow" style="margin-bottom:4px">09 · Quick Self-Check</div>
+        <h1 class="h1" style="margin:0;font-size:clamp(22px,2.8vw,30px)">15-Question Quiz: <code class="in">&amp;&amp;</code>, <code class="in">||</code>, Flat Checks &amp; <code class="in">switch</code></h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="page-pill bg-asc" id="quizScorePill">Score: 0 / 15</span>
+        <button class="btn" id="resetQuizBtn">Restart Quiz</button>
+      </div>
+    </div>
+
+    <div class="quiz-dots" id="quizDots"></div>
+
+    <div class="quiz-card">
+      <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px" id="quizTopicTag">Question 1 of 15</div>
+      <div class="quiz-q" id="quizQuestion"></div>
+      <pre class="quiz-code" id="quizCode" style="display:none"></pre>
+      <div class="quiz-opts" id="quizOptions"></div>
+      <div class="quiz-exp" id="quizExplanation"></div>
+      <div class="quiz-nav">
+        <button class="btn" id="qPrevBtn">&larr; Previous</button>
+        <span style="font-size:12.5px;font-weight:800;color:var(--muted)" id="quizStatusText">Choose an answer below</span>
+        <button class="btn" id="qNextBtn" style="background:var(--c-adp)">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Click any number box (1–15) above to jump to that question</span>
+      <span>Slide 09 / 09</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const bar = document.getElementById('progressBar');
+const topCounter = document.getElementById('topCounter');
+const jumpToast = document.getElementById('jumpToast');
+let cur = 0;
+
+function go(n){
+  cur = ((n % slides.length) + slides.length) % slides.length;
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  slides[cur].scrollTop = 0;
+  bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+  const title = slides[cur].dataset.title || '';
+  topCounter.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + ' · ' + title;
+}
+
+document.getElementById('nextBtn').onclick = () => go(cur + 1);
+document.getElementById('prevBtn').onclick = () => go(cur - 1);
+
+function showToast(msg){
+  jumpToast.textContent = msg;
+  jumpToast.classList.add('show');
+  clearTimeout(jumpToast._hideTimer);
+  jumpToast._hideTimer = setTimeout(() => jumpToast.classList.remove('show'), 1000);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') { go(cur + 1); return; }
+  if (e.key === 'ArrowLeft') { go(cur - 1); return; }
+
+  if (/^[1-9]$/.test(e.key)) {
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= slides.length) {
+      go(num - 1);
+      showToast('Slide ' + String(num).padStart(2, '0') + ' · ' + (slides[num - 1].dataset.title || ''));
+    } else {
+      showToast('Slide #' + num + ' out of range (1–' + slides.length + ')');
+    }
+  }
+});
+
+let sx = 0, sy = 0;
+document.querySelector('.stage').addEventListener('touchstart', e => {
+  sx = e.changedTouches[0].screenX;
+  sy = e.changedTouches[0].screenY;
+}, {passive: true});
+
+document.querySelector('.stage').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - sx;
+  const dy = e.changedTouches[0].screenY - sy;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    go(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive: true});
+
+/* Interactive ATM Flat-Check Simulator */
+const chkCard = document.getElementById('chkCard');
+const chkPin = document.getElementById('chkPin');
+const chkBal = document.getElementById('chkBal');
+const atmTrace = document.getElementById('atmTrace');
+
+function setAtm(c, p, b){
+  chkCard.checked = c;
+  chkPin.checked = p;
+  chkBal.checked = b;
+  renderAtm();
+}
+
+function renderAtm(){
+  const c = chkCard.checked;
+  const p = chkPin.checked;
+  const b = chkBal.checked;
+
+  const steps = [
+    {
+      code: '1. if (!cardInserted) return "Insert card first";',
+      blocked: !c,
+      msg: !c ? 'STOPPED HERE: "Insert card first"' : 'OK (Card is in) -> Continue ↓'
+    },
+    {
+      code: '2. if (!pinCorrect) return "Wrong PIN";',
+      blocked: !p,
+      msg: !p ? 'STOPPED HERE: "Wrong PIN"' : 'OK (PIN matches) -> Continue ↓'
+    },
+    {
+      code: '3. if (!enoughBalance) return "Low balance";',
+      blocked: !b,
+      msg: !b ? 'STOPPED HERE: "Low balance"' : 'OK (Balance sufficient) -> Continue ↓'
+    },
+    {
+      code: '4. cout << "Cash dispensed!";',
+      blocked: false,
+      final: true,
+      msg: 'SUCCESS: "Cash dispensed!"'
+    }
+  ];
+
+  let stopped = false;
+  atmTrace.innerHTML = steps.map(st => {
+    if (stopped) {
+      return `<div class="branch-step skip"><span>${st.code}</span><span>SKIPPED (stopped earlier)</span></div>`;
+    }
+    if (st.blocked) {
+      stopped = true;
+      return `<div class="branch-step miss"><span>${st.code}</span><span>${st.msg}</span></div>`;
+    }
+    if (st.final) {
+      return `<div class="branch-step hit"><span>${st.code}</span><span>${st.msg}</span></div>`;
+    }
+    return `<div class="branch-step"><span>${st.code}</span><span>${st.msg}</span></div>`;
+  }).join('');
+}
+
+[chkCard, chkPin, chkBal].forEach(el => el.addEventListener('change', renderAtm));
+renderAtm();
+
+/* ================= 15-QUESTION QUIZ (PLAIN ENGLISH, NO JARGON) ================= */
+const quizData = [
+  {
+    tag: "Question 1 · Meaning of &&",
+    q: "When is (A && B) true in C++?",
+    code: null,
+    opts: [
+      "Only when BOTH A and B are true",
+      "Whenever at least one of A or B is true",
+      "Only when both A and B are false",
+      "Whenever A and B are different"
+    ],
+    ans: 0,
+    exp: "&& means AND. Both sides must be true for the combined check to be true."
+  },
+  {
+    tag: "Question 2 · Meaning of ||",
+    q: "A shop gives free entry if you are a child (age < 10) OR a senior (age >= 60). Which check is right?",
+    code: null,
+    opts: [
+      "if (age < 10 && age >= 60)",
+      "if (age < 10 || age >= 60)",
+      "if (!age < 10)",
+      "if (age == 10 || 60)"
+    ],
+    ans: 1,
+    exp: "Nobody can be under 10 and 60+ at the same time! Use || (OR) because either condition is enough."
+  },
+  {
+    tag: "Question 3 · Meaning of !",
+    q: "If bool isLoggedIn = false; what does (!isLoggedIn) equal?",
+    code: null,
+    opts: ["false", "true", "0", "Error"],
+    ans: 1,
+    exp: "The ! symbol flips false into true (and true into false). Read !isLoggedIn as 'not logged in'."
+  },
+  {
+    tag: "Question 4 · Classic Mistake with ||",
+    q: "Why is writing: if (choice == 1 || 2) a bug in C++?",
+    code: null,
+    opts: [
+      "Because 2 is a non-zero number, so C++ treats 2 as ALWAYS true!",
+      "Because C++ does not allow the number 2 inside an if",
+      "Because || only works with letters, not numbers",
+      "It is not a bug; it works properly"
+    ],
+    ans: 0,
+    exp: "C++ treats any non-zero number as true. Always repeat the variable: if (choice == 1 || choice == 2)."
+  },
+  {
+    tag: "Question 5 · Early-Stop Shortcut with &&",
+    q: "In (A && B), if A is false, what does C++ do with B?",
+    code: null,
+    opts: [
+      "It skips B completely because the final answer is already false",
+      "It still runs B to double-check",
+      "It crashes the program",
+      "It turns B into true"
+    ],
+    ans: 0,
+    exp: "Since both sides must be true for &&, once the left side is false, C++ stops immediately and never touches B."
+  },
+  {
+    tag: "Question 6 · Preventing Divide-by-Zero",
+    q: "Which line safely avoids crashing when b = 0?",
+    code: null,
+    opts: [
+      "if ((100 / b) > 5 && b != 0)",
+      "if (b != 0 && (100 / b) > 5)",
+      "if (b != 0 || (100 / b) > 5)",
+      "if (100 / b != 0)"
+    ],
+    ans: 1,
+    exp: "Put (b != 0) on the left of &&. When b is 0, the left check is false, so C++ stops before running (100 / b)."
+  },
+  {
+    tag: "Question 7 · Tracing && and ||",
+    q: "What does this code print?",
+    code: "int a = 5, b = 10;\nif (a > 3 && b < 8) {\n    cout << \"One\";\n} else if (a > 3 || b < 8) {\n    cout << \"Two\";\n} else {\n    cout << \"Three\";\n}",
+    opts: ["One", "Two", "Three", "OneTwo"],
+    ans: 1,
+    exp: "a > 3 is true, but b < 8 is false. So && is false, while || is true—printing 'Two'."
+  },
+  {
+    tag: "Question 8 · Priority of && vs ||",
+    q: "Without brackets, which symbol does C++ group together FIRST?",
+    code: null,
+    opts: [
+      "&& runs before ||",
+      "|| runs before &&",
+      "Both run at the exact same time",
+      "Neither works without brackets"
+    ],
+    ans: 0,
+    exp: "&& has higher priority than || (just like * before +). Always use round brackets ( ) whenever you mix them."
+  },
+  {
+    tag: "Question 9 · Flat Checks Benefit",
+    q: "Why do we check bad inputs at the top and stop early instead of nesting many ifs inside each other?",
+    code: null,
+    opts: [
+      "It keeps code flat, avoids deep bracket stairs, and makes bugs easy to spot",
+      "Because C++ only allows 2 nested ifs per file",
+      "Because nested ifs use twice as much RAM",
+      "Because else does not work inside an if"
+    ],
+    ans: 0,
+    exp: "Flat early checks remove horizontal stair-stepping so every rule reads cleanly from top to bottom."
+  },
+  {
+    tag: "Question 10 · Side Effect Trap",
+    q: "What is the value of y after this code runs?",
+    code: "int x = 10, y = 5;\nif (x > 20 && ++y > 0) {\n    cout << \"Hi\";\n}",
+    opts: ["5", "6", "10", "0"],
+    ans: 0,
+    exp: "Because (x > 20) is false, C++ skips the right side completely! So ++y never runs and y stays 5."
+  },
+  {
+    tag: "Question 11 · Intro to switch: Allowed Types",
+    q: "Which types of variables can you pass into switch(var) in C++?",
+    code: null,
+    opts: [
+      "Whole numbers (int) and single characters (char)",
+      "Decimal numbers (double) and sentences (string)",
+      "Only bool (true/false)",
+      "Any variable type at all"
+    ],
+    ans: 0,
+    exp: "switch only works with integer-based types like int and char—not double or string."
+  },
+  {
+    tag: "Question 12 · Intro to switch: Missing break;",
+    q: "What does this code print when num = 1?",
+    code: "int num = 1;\nswitch (num) {\n    case 1: cout << \"A\";\n    case 2: cout << \"B\"; break;\n    default: cout << \"C\";\n}",
+    opts: ["A", "AB", "ABC", "B"],
+    ans: 1,
+    exp: "Because case 1 has no break; statement, C++ slides down into case 2 and prints both A and B before hitting break;."
+  },
+  {
+    tag: "Question 13 · Intro to switch: default Block",
+    q: "What is the role of default: inside a switch statement?",
+    code: null,
+    opts: [
+      "It runs when none of the case values match (just like else)",
+      "It always runs first before checking any case",
+      "It stops the computer from turning off",
+      "It is required or the code will not compile"
+    ],
+    ans: 0,
+    exp: "default: is the catch-all backup option that runs only when none of the cases match."
+  },
+  {
+    tag: "Question 14 · Intro to switch: Ranges",
+    q: "Can you write: case marks >= 90: inside a switch statement?",
+    code: null,
+    opts: [
+      "No — switch only matches exact fixed values; use if-else for ranges like >= 90",
+      "Yes — switch works with any > or < comparison",
+      "Yes — as long as marks is a double",
+      "Only if you put brackets around it"
+    ],
+    ans: 0,
+    exp: "case labels must be fixed constant values (like case 1: or case 'A':). For ranges (>= 90), always use if-else."
+  },
+  {
+    tag: "Question 15 · Mixing && and || with Brackets",
+    q: "You pass if your attendance is >= 75% AND you pass either Theory (t >= 40) OR Practical (p >= 40). Which is right?",
+    code: null,
+    opts: [
+      "if (att >= 75 && t >= 40 || p >= 40)",
+      "if (att >= 75 && (t >= 40 || p >= 40))",
+      "if ((att >= 75 && t >= 40) && p >= 40)",
+      "if (att >= 75 || t >= 40 || p >= 40)"
+    ],
+    ans: 1,
+    exp: "Brackets around (t >= 40 || p >= 40) make sure attendance >= 75 is required alongside at least one passing exam."
+  }
+];
+
+let qIdx = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+const quizDotsEl = document.getElementById('quizDots');
+const quizTopicTag = document.getElementById('quizTopicTag');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizCode = document.getElementById('quizCode');
+const quizOptions = document.getElementById('quizOptions');
+const quizExplanation = document.getElementById('quizExplanation');
+const quizScorePill = document.getElementById('quizScorePill');
+const quizStatusText = document.getElementById('quizStatusText');
+
+function renderQuiz(){
+  const item = quizData[qIdx];
+  const score = userAnswers.reduce((acc, a, i) => acc + (a === quizData[i].ans ? 1 : 0), 0);
+  quizScorePill.textContent = `Score: ${score} / ${quizData.length}`;
+
+  quizDotsEl.innerHTML = '';
+  quizData.forEach((qd, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-dot' + (i === qIdx ? ' current' : '');
+    if (userAnswers[i] !== null) {
+      b.classList.add(userAnswers[i] === qd.ans ? 'correct' : 'wrong');
+    }
+    b.textContent = i + 1;
+    b.onclick = () => { qIdx = i; renderQuiz(); };
+    quizDotsEl.appendChild(b);
+  });
+
+  quizTopicTag.textContent = `${item.tag}  ·  Question ${qIdx + 1} of ${quizData.length}`;
+  quizQuestion.textContent = item.q;
+  if (item.code) {
+    quizCode.style.display = 'block';
+    quizCode.textContent = item.code;
+  } else {
+    quizCode.style.display = 'none';
+  }
+
+  quizOptions.innerHTML = '';
+  const chosen = userAnswers[qIdx];
+  item.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = String.fromCharCode(65 + idx) + '. ' + optText;
+    if (chosen !== null) {
+      btn.disabled = true;
+      if (idx === item.ans) btn.classList.add('opt-right');
+      else if (idx === chosen) btn.classList.add('opt-wrong');
+    } else {
+      btn.onclick = () => {
+        userAnswers[qIdx] = idx;
+        renderQuiz();
+      };
+    }
+    quizOptions.appendChild(btn);
+  });
+
+  if (chosen !== null) {
+    quizExplanation.classList.add('show');
+    const prefix = chosen === item.ans ? '✓ Correct! ' : '✕ Not quite. ';
+    quizExplanation.innerHTML = `<b>${prefix}</b>${item.exp}`;
+    quizStatusText.textContent = chosen === item.ans ? 'Nice job!' : 'Read the explanation above';
+  } else {
+    quizExplanation.classList.remove('show');
+    quizStatusText.textContent = 'Choose an answer below';
+  }
+}
+
+document.getElementById('qPrevBtn').onclick = () => {
+  qIdx = (qIdx - 1 + quizData.length) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('qNextBtn').onclick = () => {
+  qIdx = (qIdx + 1) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('resetQuizBtn').onclick = () => {
+  userAnswers = new Array(quizData.length).fill(null);
+  qIdx = 0;
+  renderQuiz();
+};
+renderQuiz();
+go(0);
+</script>
+</body>
+</html>

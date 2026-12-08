@@ -1,0 +1,1639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C2C · C++ Foundations Revision, Branching &amp; Interactive Quiz</title>
+<style>
+:root{
+  --bg:#f8f9fa;
+  --paper:#ffffff;
+  --ink:#0b0f17;
+  --muted:#334155;
+  --border:#0b0f17;
+  --shadow:4px 4px 0 #0b0f17;
+  --shadow-lg:7px 7px 0 #0b0f17;
+  --c-seq:#dbeafe;
+  --c-adp:#fef3c7;
+  --c-asc:#dcfce7;
+  --c-uno:#ede9fe;
+  --c-sky:#e0f2fe;
+  --c-red:#fee2e2;
+  --c-slate:#f1f5f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+.topbar{
+  height:60px;padding:0 18px;background:var(--paper);
+  border-bottom:3px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.brand{font-weight:900;letter-spacing:.06em;font-size:14px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.brand-badge{background:#0b0f17;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px}
+.top-right{display:flex;align-items:center;gap:10px}
+.key-hint{
+  font-size:12px;font-weight:800;color:var(--muted);background:var(--c-slate);
+  border:2px solid var(--border);padding:4px 10px;border-radius:8px
+}
+.page-pill{
+  background:var(--c-adp);border:2.5px solid var(--border);box-shadow:3px 3px 0 var(--border);
+  padding:4px 12px;border-radius:8px;font-weight:800;font-size:13px;white-space:nowrap
+}
+.progress-track{height:6px;background:#e2e8f0;border-bottom:2px solid var(--border)}
+.progress-fill{height:100%;width:0;background:#0b0f17;transition:width .25s ease}
+
+.stage{
+  height:calc(100dvh - 66px);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px 82px;position:relative
+}
+.slide{
+  display:none;width:min(100%,1120px);max-height:100%;overflow-y:auto;
+  background:var(--paper);border:3px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow-lg);padding:clamp(18px,2.8vw,34px);
+  -webkit-overflow-scrolling:touch
+}
+.slide.active{display:block;animation:pop .18s ease}
+@keyframes pop{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.eyebrow{
+  display:inline-block;background:#0b0f17;color:#fff;font-size:11px;
+  font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;margin-bottom:8px
+}
+.h1{font-size:clamp(24px,3.4vw,38px);line-height:1.12;margin:4px 0 8px;font-weight:900;letter-spacing:-.025em}
+.sub{font-size:15px;color:var(--muted);margin:0 0 14px;font-weight:600}
+
+/* Flowchart Taxonomy Styles */
+.flow-wrap{display:flex;flex-direction:column;align-items:center;margin:10px 0 6px}
+.flow-root{
+  background:#0b0f17;color:#fff;border:3px solid var(--border);
+  padding:10px 28px;border-radius:12px;font-weight:900;font-size:18px;
+  letter-spacing:.08em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.flow-stem{width:3px;height:20px;background:var(--border)}
+.flow-bar{width:76%;height:3px;background:var(--border);position:relative}
+.flow-cols{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%
+}
+.flow-col{display:flex;flex-direction:column;align-items:center}
+.flow-drop{width:3px;height:18px;background:var(--border)}
+.pillar-node{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  padding:10px;text-align:center;font-weight:900;font-size:15px;
+  letter-spacing:.05em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.leaf-box{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  background:#fff;padding:12px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:8px
+}
+.leaf-item{
+  border:2.5px solid var(--border);border-radius:8px;padding:8px 10px;
+  font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:13.5px;
+  text-align:center;cursor:pointer;transition:transform .1s
+}
+.leaf-item:hover{transform:translate(-1px,-1px)}
+.leaf-item small{display:block;font-family:system-ui,sans-serif;font-size:11px;font-weight:700;color:var(--muted)}
+.flow-col.dropped{opacity:.65}
+.flow-col.dropped .pillar-node,
+.flow-col.dropped .leaf-box{border-style:dashed;box-shadow:2px 2px 0 #64748b}
+
+.bg-seq{background:var(--c-seq)}
+.bg-adp{background:var(--c-adp)}
+.bg-asc{background:var(--c-asc)}
+.bg-uno{background:var(--c-uno)}
+.bg-sky{background:var(--c-sky)}
+.bg-red{background:var(--c-red)}
+.bg-slate{background:var(--c-slate)}
+
+/* Technical Spec Grid */
+.spec-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:12px}
+.b-card{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  box-shadow:var(--shadow);background:var(--paper);min-width:0
+}
+.b-card h3{margin:0 0 8px;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.spec-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.spec-table td{padding:7px 8px;border-bottom:2px solid #e2e8f0;vertical-align:top}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table td:first-child{font-weight:900;width:36%;color:var(--ink);white-space:nowrap}
+
+.code{
+  background:#0f172a;color:#f8fafc;border:3px solid var(--border);
+  padding:12px 14px;border-radius:12px;overflow-x:auto;
+  font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:0
+}
+.code .c{color:#94a3b8}.code .k{color:#7dd3fc}.code .s{color:#86efac}.code .n{color:#fde047}
+
+/* Possible vs Not Possible */
+.pn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pn-box{
+  border:3px solid var(--border);border-radius:12px;padding:11px 14px;
+  box-shadow:3px 3px 0 var(--border)
+}
+.pn-box.yes{background:var(--c-asc)}
+.pn-box.no{background:var(--c-red)}
+.pn-title{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.pn-box ul{margin:0;padding-left:18px;font-size:13.5px;font-weight:600}
+.pn-box li{margin-bottom:3px}
+
+/* Overview Table */
+.tbl-wrap{width:100%;overflow-x:auto;border:3px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin-top:10px}
+table.master{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;background:#fff}
+table.master th,table.master td{border-bottom:2px solid var(--border);border-right:2px solid var(--border);padding:9px 11px;text-align:left}
+table.master th:last-child,table.master td:last-child{border-right:none}
+table.master tr:last-child td{border-bottom:none}
+table.master th{background:#0b0f17;color:#fff;font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+
+/* Interactive Quiz Styles */
+.quiz-header{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  margin-bottom:10px
+}
+.quiz-dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.q-dot{
+  width:30px;height:30px;border-radius:8px;border:2.5px solid var(--border);
+  background:#fff;font-weight:900;font-size:12px;cursor:pointer;box-shadow:2px 2px 0 var(--border)
+}
+.q-dot.current{outline:3px solid #2563eb;outline-offset:1px}
+.q-dot.correct{background:var(--c-asc)}
+.q-dot.wrong{background:var(--c-red)}
+.quiz-card{
+  border:3px solid var(--border);border-radius:14px;padding:18px;
+  background:var(--c-slate);box-shadow:var(--shadow)
+}
+.quiz-q{font-size:17px;font-weight:900;margin:0 0 12px;line-height:1.35}
+.quiz-code{
+  background:#0f172a;color:#f8fafc;border:2.5px solid var(--border);
+  padding:10px 12px;border-radius:10px;font:13px/1.45 ui-monospace,Consolas,monospace;
+  white-space:pre;margin:0 0 12px;overflow-x:auto
+}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{
+  text-align:left;padding:11px 14px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer;
+  box-shadow:3px 3px 0 var(--border);transition:transform .08s
+}
+.opt-btn:hover:not(:disabled){background:var(--c-sky);transform:translate(-1px,-1px)}
+.opt-btn:disabled{cursor:default}
+.opt-btn.opt-right{background:var(--c-asc);font-weight:800}
+.opt-btn.opt-wrong{background:var(--c-red);font-weight:800}
+.quiz-exp{
+  margin-top:12px;padding:10px 13px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font-size:13.5px;font-weight:600;display:none
+}
+.quiz-exp.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+
+/* Excalidraw-Style Whiteboard Slide */
+.slide.board-slide{background:#fff;padding:14px 18px;display:none;flex-direction:column;height:100%}
+.slide.board-slide.active{display:flex}
+.ex-toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:10px;border-bottom:3px solid var(--border);margin-bottom:8px
+}
+.tool-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn{
+  border:2.5px solid var(--border);background:#fff;color:var(--ink);
+  padding:5px 10px;border-radius:8px;font-weight:800;font-size:12px;
+  cursor:pointer;box-shadow:3px 3px 0 var(--border);display:inline-flex;align-items:center;gap:4px
+}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
+.btn.active-tool{background:#0b0f17;color:#fff}
+.swatch{
+  width:24px;height:24px;border-radius:6px;border:2.5px solid var(--border);
+  cursor:pointer;box-shadow:2px 2px 0 var(--border)
+}
+.swatch.selected{outline:3px solid #2563eb;outline-offset:1px}
+.fill-toggle{
+  font-size:11.5px;font-weight:800;border:2px solid var(--border);
+  padding:4px 8px;border-radius:7px;background:var(--c-slate);cursor:pointer
+}
+.fill-toggle.on{background:var(--c-adp)}
+.canvas-wrap{
+  flex:1;min-height:300px;border:3px solid var(--border);border-radius:12px;
+  background:#ffffff;
+  background-image:radial-gradient(#cbd5e1 1.25px, transparent 1.25px);
+  background-size:20px 20px;
+  position:relative;overflow:hidden;touch-action:none
+}
+#drawBoard{width:100%;height:100%;display:block;cursor:crosshair}
+
+/* Jump Toast & Nav */
+.jump-toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#0b0f17;color:#fff;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  padding:8px 18px;border-radius:10px;font-weight:900;font-size:14px;
+  letter-spacing:.05em;z-index:100;display:none
+}
+.jump-toast.show{display:block}
+.nav-btn{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:48px;height:48px;border-radius:12px;border:3px solid var(--border);
+  background:#fff;box-shadow:var(--shadow);font-size:26px;font-weight:900;
+  cursor:pointer;color:var(--ink);display:grid;place-items:center;z-index:20
+}
+.nav-btn:hover{background:var(--c-adp)}
+#prevBtn{left:18px}#nextBtn{right:18px}
+.footer-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-top:14px;padding-top:10px;border-top:2px solid #e2e8f0;
+  font-size:12.5px;font-weight:700;color:var(--muted)
+}
+code.in{background:var(--c-slate);border:1.5px solid var(--border);padding:1px 6px;border-radius:5px;font:12.5px ui-monospace,Consolas,monospace;font-weight:700}
+
+@media(max-width:860px){
+  .flow-bar{display:none}
+  .flow-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid,.quiz-opts{grid-template-columns:1fr}
+  .key-hint{display:none}
+}
+@media(max-width:680px){
+  .topbar{height:56px;padding:0 12px}
+  .brand{font-size:12px}
+  .stage{height:calc(100dvh - 62px);padding:10px 10px 66px;align-items:stretch}
+  .slide{padding:16px 14px;border-radius:14px}
+  .flow-cols,.pn-grid{grid-template-columns:1fr}
+  .nav-btn{top:auto;bottom:10px;transform:none;width:46px;height:44px;font-size:22px}
+  #prevBtn{left:14px}#nextBtn{right:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-badge">C2C</span> C++ FOUNDATIONS · REVISION &amp; BRANCHING</div>
+  <div class="top-right">
+    <span class="key-hint">Keys: 1–9 to jump</span>
+    <div class="page-pill" id="topCounter">01 / 09 · ROADMAP</div>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+<div class="jump-toast" id="jumpToast">Slide</div>
+
+<main class="stage">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous slide">‹</button>
+  <button class="nav-btn" id="nextBtn" aria-label="Next slide">›</button>
+
+  <!-- SLIDE 01: LOGICAL EXECUTION PIPELINE -->
+  <section class="slide active" data-title="LOGICAL PIPELINE">
+    <div class="eyebrow">01 · Session 05 Revision &amp; Forward Bridge</div>
+    <h1 class="h1">From Memory Blueprints to Decision Logic</h1>
+    <p class="sub">Before writing logic, C++ enforces a strict dependency chain: <b>Data Types</b> define the blueprint &rarr; <b>Variables</b> allocate memory &rarr; <b>Operators</b> transform values &rarr; <b>Conditionals</b> steer execution.</p>
+
+    <div class="flow-wrap">
+      <div class="flow-root">C++ EXECUTION BUILDING BLOCKS</div>
+      <div class="flow-stem"></div>
+      <div class="flow-bar"></div>
+      <div class="flow-cols">
+        <!-- Pillar 1 -->
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-seq">1. Data Types</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-seq" onclick="go(1)">Primitives &amp; Bytes<small>int, double, char, bool</small></div>
+            <div class="leaf-item bg-seq" onclick="go(2)">typeid().name()<small>Runtime type inspection</small></div>
+          </div>
+        </div>
+
+        <!-- Pillar 2 -->
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-adp">2. Variables</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-adp" onclick="go(3)">RAM Containers<small>Declaration &amp; initialization</small></div>
+            <div class="leaf-item bg-adp" onclick="go(3)">const &amp; Scope<small>Immutability &amp; garbage safety</small></div>
+          </div>
+        </div>
+
+        <!-- Pillar 3 -->
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-asc">3. Operators</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-asc" onclick="go(4)">Arithmetic &amp; Unary<small>+, -, *, /, %, ++, --</small></div>
+            <div class="leaf-item bg-asc" onclick="go(5)">Relational &amp; Logic<small>&lt;, ==, &amp;&amp;, ||, ! (Bitwise later)</small></div>
+          </div>
+        </div>
+
+        <!-- Pillar 4 -->
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-uno">4. Flow &amp; Check</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-uno" onclick="go(6)">if-else &amp; switch<small>Session 05 branching</small></div>
+            <div class="leaf-item bg-uno" onclick="go(7)">15-Question Quiz<small>Interactive self-check</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Today's Concrete Goals</div>
+        <ul>
+          <li>Solidify <b>Data Types &rarr; Variables &rarr; Operators</b> so blank-screen coding feels natural, not overwhelming.</li>
+          <li>Bridge directly into <b>Session 05 (<code class="in">if-else</code>, guard clauses &amp; <code class="in">switch</code>)</b> and test understanding with a 15-question quiz.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">⏳ Deferred for Later Sessions</div>
+        <ul>
+          <li><b>Bitwise Operators (<code class="in">&amp;</code>, <code class="in">|</code>, <code class="in">^</code>, <code class="in">~</code>, <code class="in">&lt;&lt;</code>, <code class="in">&gt;&gt;</code>):</b> We will cover bitwise manipulation in dedicated sessions later—stay focused on clean logic first.</li>
+          <li>Complex nested pyramids—we will use flat guard clauses instead.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Click any card above or press keys 1–9 · Slide 09 includes an Excalidraw-style Whiteboard</span>
+      <span>Slide 01 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: DATA TYPES -->
+  <section class="slide" data-title="DATA TYPES">
+    <div class="eyebrow">02 · Step 1 — Data Types (The Blueprint)</div>
+    <h1 class="h1">Primitive Data Types in C++</h1>
+    <p class="sub">Before creating any variable, C++ must know <b>how many bytes of RAM</b> to reserve and <b>how to interpret the bits</b> stored inside.</p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>Data Type</th>
+            <th>Typical Size</th>
+            <th>What It Stores</th>
+            <th>Example Literal</th>
+            <th>Key Watch-Out</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="in">int</code></td>
+            <td>4 Bytes (32-bit)</td>
+            <td>Whole numbers (~ &minus;2.14&times;10<sup>9</sup> to +2.14&times;10<sup>9</sup>)</td>
+            <td><code class="in">42</code>, <code class="in">-15</code></td>
+            <td>Overflows past ~2 billion; truncates decimals</td>
+          </tr>
+          <tr>
+            <td><code class="in">long long</code></td>
+            <td>8 Bytes (64-bit)</td>
+            <td>Large integers (~ &plusmn;9.22&times;10<sup>18</sup>)</td>
+            <td><code class="in">10000000000LL</code></td>
+            <td>Essential for constraints &gt; 10<sup>9</sup> in interviews</td>
+          </tr>
+          <tr>
+            <td><code class="in">double</code></td>
+            <td>8 Bytes (64-bit)</td>
+            <td>Double-precision floating point (~15 digits)</td>
+            <td><code class="in">3.14159</code>, <code class="in">2.0</code></td>
+            <td>Prefer over <code class="in">float</code> (4B) for accuracy</td>
+          </tr>
+          <tr>
+            <td><code class="in">char</code></td>
+            <td>1 Byte (8-bit)</td>
+            <td>Single ASCII character (stored as integer 0–127)</td>
+            <td><code class="in">'A'</code> (65), <code class="in">'0'</code> (48)</td>
+            <td>Always single quotes <code class="in">'a'</code>, never double <code class="in">"a"</code></td>
+          </tr>
+          <tr>
+            <td><code class="in">bool</code></td>
+            <td>1 Byte (8-bit)</td>
+            <td>Logical truth value (<code class="in">true</code> = 1, <code class="in">false</code> = 0)</td>
+            <td><code class="in">true</code>, <code class="in">false</code></td>
+            <td>Any non-zero number converts to <code class="in">true</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ What You Can Do</div>
+        <ul>
+          <li>Check exact byte size on any machine using <code class="in">sizeof(int)</code> or <code class="in">sizeof(double)</code>.</li>
+          <li>Convert explicitly and safely with <code class="in">static_cast&lt;double&gt;(a) / b</code>.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Common Beginner Traps</div>
+        <ul>
+          <li>Multiplying two large <code class="in">int</code> values (<code class="in">100000 * 100000</code>) overflows <b>before</b> assigning to <code class="in">long long</code>.</li>
+          <li>Confusing character <code class="in">'5'</code> (ASCII 53) with integer <code class="in">5</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Step 1: Choose the Data Type first &rarr; Next: Inspecting types with typeid().name()</span>
+      <span>Slide 02 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: typeid().name() & TYPE PROMOTION -->
+  <section class="slide" data-title="typeid().name()">
+    <div class="eyebrow">03 · Step 1B — Runtime Type Inspection</div>
+    <h1 class="h1"><code class="in">typeid(expr).name()</code> &amp; Type Promotion</h1>
+    <p class="sub">Want to verify what data type C++ actually produced after an expression or cast? Use <code class="in">&lt;typeinfo&gt;</code> to ask the compiler directly.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-seq">
+        <h3>Compiler Mangled Type Codes (GCC / Clang)</h3>
+        <table class="spec-table">
+          <tr><td>Header Required</td><td><code class="in">#include &lt;typeinfo&gt;</code></td></tr>
+          <tr><td><code class="in">int</code></td><td>Outputs <code class="in">"i"</code></td></tr>
+          <tr><td><code class="in">long long</code></td><td>Outputs <code class="in">"x"</code> (on 64-bit GCC/MinGW)</td></tr>
+          <tr><td><code class="in">double</code> / <code class="in">float</code></td><td>Outputs <code class="in">"d"</code> / <code class="in">"f"</code></td></tr>
+          <tr><td><code class="in">char</code> / <code class="in">bool</code></td><td>Outputs <code class="in">"c"</code> / <code class="in">"b"</code></td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Live Code Trace</h3>
+        <div class="code"><span class="k">#include</span> &lt;iostream&gt;
+<span class="k">#include</span> &lt;typeinfo&gt;
+<span class="k">using namespace</span> std;
+
+<span class="k">int</span> main() {
+    <span class="k">int</span> a = 5;
+    <span class="k">double</span> b = 2.0;
+    cout &lt;&lt; <span class="k">typeid</span>(a).name() &lt;&lt; <span class="s">"
+"</span>;     <span class="c">// i</span>
+    cout &lt;&lt; <span class="k">typeid</span>(a + b).name() &lt;&lt; <span class="s">"
+"</span>; <span class="c">// d (promoted!)</span>
+    cout &lt;&lt; <span class="k">typeid</span>(<span class="s">'A'</span> + 1).name();       <span class="c">// i (int 66!)</span>
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Why This Matters</div>
+        <ul>
+          <li>Proves implicit promotion: mixing <code class="in">int</code> and <code class="in">double</code> automatically widens the result to <code class="in">double</code> (<code class="in">"d"</code>).</li>
+          <li>Shows why <code class="in">'A' + 1</code> prints <code class="in">66</code> instead of <code class="in">'B'</code>—<code class="in">char</code> promotes to <code class="in">int</code> (<code class="in">"i"</code>) during math!</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Important Note on Output</div>
+        <ul>
+          <li><code class="in">.name()</code> returns an implementation-defined short code (<code class="in">"i"</code> on GCC/Clang, <code class="in">"int"</code> on MSVC)—use it as a learning probe, not for user-facing strings.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Now that we know Data Types, let's create Variables using them (Slide 04)</span>
+      <span>Slide 03 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: VARIABLES -->
+  <section class="slide" data-title="VARIABLES">
+    <div class="eyebrow">04 · Step 2 — Variables (Named Memory)</div>
+    <h1 class="h1">Variables: Typed Containers in RAM</h1>
+    <p class="sub">A variable cannot exist without a data type. Declaring <code class="in">int score = 95;</code> binds a human-readable name to a typed memory address.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-adp">
+        <h3>Anatomy of a Variable</h3>
+        <table class="spec-table">
+          <tr><td>1. Declaration</td><td><code class="in">int count;</code> (Reserves 4 bytes; contains <b>garbage value</b>!)</td></tr>
+          <tr><td>2. Initialization</td><td><code class="in">int count = 0;</code> or brace-init <code class="in">int count{0};</code></td></tr>
+          <tr><td>3. Assignment</td><td><code class="in">count = 10;</code> (Overwrites existing value in same RAM slot)</td></tr>
+          <tr><td>4. Constant</td><td><code class="in">const double PI = 3.14159;</code> (Read-only after init)</td></tr>
+          <tr><td>5. Naming Rules</td><td>Letters, digits, <code class="in">_</code> only; cannot start with digit or keyword</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Safe Variable Patterns</h3>
+        <div class="code"><span class="k">int</span> uninit;              <span class="c">// DANGER: unpredictable garbage!</span>
+<span class="k">int</span> total = 0;           <span class="c">// GOOD: always initialize</span>
+<span class="k">int</span> narrow{3.9};         <span class="c">// COMPILE ERROR: prevents data loss</span>
+
+<span class="k">const int</span> MAX_TRIES = 3;
+<span class="c">// MAX_TRIES = 4;        // COMPILE ERROR: const is locked</span>
+
+<span class="k">int</span> studentMarks = 88;   <span class="c">// camelCase: clear &amp; readable</span></div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Best Practices (Blank-Screen Discipline)</div>
+        <ul>
+          <li>Always initialize variables at the moment of declaration (<code class="in">int sum = 0;</code>).</li>
+          <li>Use brace initialization <code class="in">{}</code> when you want the compiler to catch accidental decimal truncation.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Forbidden &amp; Dangerous</div>
+        <ul>
+          <li>Reading an uninitialized local variable—causes Undefined Behavior (random garbage output).</li>
+          <li>Re-declaring the same variable name in the same scope (<code class="in">int x = 1; int x = 2;</code>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Data Type &rarr; Variable &rarr; Next: Operating on Variables (Slide 05)</span>
+      <span>Slide 04 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: OPERATORS PART 1 (ARITHMETIC & UNARY) -->
+  <section class="slide" data-title="OPERATORS · MATH">
+    <div class="eyebrow">05 · Step 3A — Operators on Variables</div>
+    <h1 class="h1">Arithmetic, Modulo &amp; Increment Operators</h1>
+    <p class="sub">Once values live inside typed variables, operators compute new values. Watch the <b>types of both operands</b>—they control the result!</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-asc">
+        <h3>Core Arithmetic Rules</h3>
+        <table class="spec-table">
+          <tr><td><code class="in">+  -  *</code></td><td>Addition, subtraction, multiplication</td></tr>
+          <tr><td>Integer <code class="in">/</code></td><td><code class="in">7 / 2</code> gives <code class="in">3</code> (decimal part is chopped, not rounded!)</td></tr>
+          <tr><td>Floating <code class="in">/</code></td><td><code class="in">7.0 / 2</code> or <code class="in">static_cast&lt;double&gt;(7) / 2</code> &rarr; <code class="in">3.5</code></td></tr>
+          <tr><td>Modulo <code class="in">%</code></td><td>Remainder of integer division: <code class="in">17 % 5 == 2</code> (integers only!)</td></tr>
+          <tr><td>Compound</td><td><code class="in">x += 5</code> means <code class="in">x = x + 5</code> (<code class="in">-=</code>, <code class="in">*=</code>, <code class="in">/=</code>, <code class="in">%=</code>)</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Prefix vs. Postfix (<code class="in">++x</code> vs. <code class="in">x++</code>)</h3>
+        <div class="code"><span class="k">int</span> a = 5;
+<span class="k">int</span> b = ++a;   <span class="c">// PREFIX: a becomes 6 FIRST, then b = 6</span>
+
+<span class="k">int</span> x = 5;
+<span class="k">int</span> y = x++;   <span class="c">// POSTFIX: y gets 5 FIRST, then x becomes 6</span>
+
+<span class="c">// Modulo interview staples:</span>
+<span class="k">int</span> lastDigit = 148 % 10;   <span class="c">// 8</span>
+<span class="k">bool</span> isEven   = (148 % 2 == 0); <span class="c">// true</span></div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Interview Power Moves</div>
+        <ul>
+          <li><code class="in">n % 10</code> extracts the last digit; <code class="in">n / 10</code> drops the last digit.</li>
+          <li><code class="in">n % k == 0</code> tests exact divisibility cleanly.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Runtime &amp; Compile Errors</div>
+        <ul>
+          <li>Dividing or taking modulo by zero (<code class="in">x / 0</code> or <code class="in">x % 0</code>) crashes the program immediately.</li>
+          <li>Using <code class="in">%</code> on <code class="in">double</code> (<code class="in">5.5 % 2</code>) fails to compile.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Relational &amp; Logical Operators that power if-else conditions (Slide 06)</span>
+      <span>Slide 05 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: OPERATORS PART 2 (RELATIONAL, LOGICAL & BITWISE NOTE) -->
+  <section class="slide" data-title="OPERATORS · LOGIC">
+    <div class="eyebrow">06 · Step 3B — Comparisons &amp; Boolean Logic</div>
+    <h1 class="h1">Relational &amp; Logical Operators</h1>
+    <p class="sub">These operators evaluate variables and produce a <code class="in">bool</code> (<code class="in">true</code> or <code class="in">false</code>)—the exact fuel needed for <code class="in">if-else</code> statements.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-asc">
+        <h3>Comparison &amp; Logical Truth</h3>
+        <table class="spec-table">
+          <tr><td>Relational</td><td><code class="in">==</code> (equal), <code class="in">!=</code> (not equal), <code class="in">&lt;</code>, <code class="in">&gt;</code>, <code class="in">&lt;=</code>, <code class="in">&gt;=</code></td></tr>
+          <tr><td>Logical AND <code class="in">&amp;&amp;</code></td><td><code class="in">true</code> only if <b>both</b> sides are <code class="in">true</code></td></tr>
+          <tr><td>Logical OR <code class="in">||</code></td><td><code class="in">true</code> if <b>at least one</b> side is <code class="in">true</code></td></tr>
+          <tr><td>Logical NOT <code class="in">!</code></td><td>Flips truth: <code class="in">!true == false</code>, <code class="in">!false == true</code></td></tr>
+          <tr><td>Bitwise Note</td><td><code class="in">&amp;</code>, <code class="in">|</code>, <code class="in">^</code>, <code class="in">&lt;&lt;</code>, <code class="in">&gt;&gt;</code> — <b>we will cover bitwise operators later!</b></td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Short-Circuiting &amp; Chaining Traps</h3>
+        <div class="code"><span class="k">int</span> x = 15;
+<span class="c">// WRONG: (10 &lt; x &lt; 20) evaluates (10 &lt; x) -&gt; 1, then 1 &lt; 20!</span>
+<span class="c">// RIGHT:</span>
+<span class="k">bool</span> inRange = (x &gt; 10 &amp;&amp; x &lt; 20);
+
+<span class="c">// Short-Circuit Safety Guard:</span>
+<span class="k">int</span> d = 0, num = 10;
+<span class="c">// Since (d != 0) is false, (num / d &gt; 2) NEVER runs!</span>
+<span class="k">if</span> (d != 0 &amp;&amp; num / d &gt; 2) { }</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Short-Circuit Evaluation</div>
+        <ul>
+          <li>In <code class="in">A &amp;&amp; B</code>, if <code class="in">A</code> is <code class="in">false</code>, <code class="in">B</code> is skipped completely—use this to guard against division by zero!</li>
+          <li>In <code class="in">A || B</code>, if <code class="in">A</code> is <code class="in">true</code>, <code class="in">B</code> is skipped.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Classic Bugs to Avoid</div>
+        <ul>
+          <li>Writing <code class="in">if (x = 5)</code> (assignment) instead of <code class="in">if (x == 5)</code> (comparison).</li>
+          <li>Confusing logical <code class="in">&amp;&amp;</code> / <code class="in">||</code> with bitwise <code class="in">&amp;</code> / <code class="in">|</code> (covered in a later session).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Data Types &rarr; Variables &rarr; Operators complete! Next: Session 05 if-else &amp; switch (Slide 07)</span>
+      <span>Slide 06 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: SESSION 05 BRIDGE (IF-ELSE, GUARD CLAUSES & SWITCH) -->
+  <section class="slide" data-title="if-else & switch">
+    <div class="eyebrow">07 · Session 05 Forward — Conditional Branching</div>
+    <h1 class="h1"><code class="in">if-else</code>, Guard Clauses &amp; <code class="in">switch</code></h1>
+    <p class="sub">Using our relational &amp; logical operators to steer program flow cleanly—without deep, confusing nested pyramids.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-uno">
+        <h3>Clean Decision Rules</h3>
+        <table class="spec-table">
+          <tr><td><code class="in">if / else if / else</code></td><td>Evaluates top-to-bottom; executes the <b>first</b> true branch only</td></tr>
+          <tr><td>Guard Clauses</td><td>Handle invalid/edge inputs first and <code class="in">return</code> early to keep code flat</td></tr>
+          <tr><td><code class="in">switch (expr)</code></td><td>Jumps directly to matching constant <code class="in">case</code> (<code class="in">int</code> / <code class="in">char</code> only)</td></tr>
+          <tr><td><code class="in">break;</code></td><td>Exits <code class="in">switch</code>; omitting it causes intentional or accidental <b>fall-through</b></td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Guard Clause + <code class="in">switch</code> Example</h3>
+        <div class="code"><span class="c">// Guard Clause: reject bad input immediately</span>
+<span class="k">if</span> (marks &lt; 0 || marks &gt; 100) {
+    cout &lt;&lt; <span class="s">"Invalid marks
+"</span>;
+    <span class="k">return</span> 0;
+}
+
+<span class="k">switch</span> (grade) {
+    <span class="k">case</span> <span class="s">'A'</span>: cout &lt;&lt; <span class="s">"Excellent"</span>; <span class="k">break</span>;
+    <span class="k">case</span> <span class="s">'B'</span>: cout &lt;&lt; <span class="s">"Good"</span>;      <span class="k">break</span>;
+    <span class="k">default</span>:  cout &lt;&lt; <span class="s">"Keep practicing"</span>;
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ What Works Cleanly</div>
+        <ul>
+          <li>Order <code class="in">else if</code> conditions from most specific to most general (e.g., check <code class="in">&gt;= 90</code> before <code class="in">&gt;= 75</code>).</li>
+          <li>Always wrap multi-line <code class="in">if</code>/<code class="in">else</code> bodies in curly braces <code class="in">{ }</code>.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Not Possible in <code class="in">switch</code></div>
+        <ul>
+          <li>Switching on <code class="in">double</code>, <code class="in">string</code>, or range comparisons like <code class="in">case x &gt; 10:</code>—use <code class="in">if-else</code> for ranges.</li>
+          <li>Forgetting <code class="in">break;</code> in a <code class="in">case</code> (causes execution to fall straight into the next case).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Ready to test your grip? Slide 08 has 15 interactive questions!</span>
+      <span>Slide 07 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 08: 15-QUESTION INTERACTIVE QUIZ -->
+  <section class="slide" data-title="15-QUESTION QUIZ">
+    <div class="quiz-header">
+      <div>
+        <div class="eyebrow" style="margin-bottom:4px">08 · Concept Mastery Check</div>
+        <h1 class="h1" style="margin:0;font-size:clamp(22px,2.8vw,30px)">15-Question C++ Foundations Quiz</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="page-pill bg-asc" id="quizScorePill">Score: 0 / 15</span>
+        <button class="btn" id="resetQuizBtn">Reset Quiz</button>
+      </div>
+    </div>
+
+    <div class="quiz-dots" id="quizDots"></div>
+
+    <div class="quiz-card">
+      <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px" id="quizTopicTag">Question 1 of 15</div>
+      <div class="quiz-q" id="quizQuestion"></div>
+      <pre class="quiz-code" id="quizCode" style="display:none"></pre>
+      <div class="quiz-opts" id="quizOptions"></div>
+      <div class="quiz-exp" id="quizExplanation"></div>
+      <div class="quiz-nav">
+        <button class="btn" id="qPrevBtn">&larr; Prev Question</button>
+        <span style="font-size:12.5px;font-weight:800;color:var(--muted)" id="quizStatusText">Pick an option to check your answer</span>
+        <button class="btn" id="qNextBtn" style="background:var(--c-adp)">Next Question &rarr;</button>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Covers Data Types, typeid().name(), Variables, Operators &amp; if-else/switch</span>
+      <span>Slide 08 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 09: EXCALIDRAW-STYLE WHITE BOARD -->
+  <section class="slide board-slide" data-title="EXCALIDRAW BOARD">
+    <div class="ex-toolbar">
+      <div class="tool-group">
+        <span class="eyebrow" style="margin:0">09 · Excalidraw Board</span>
+        <button class="btn" id="selectTool" title="Select, Move & Resize Shapes (V)">↖ Select</button>
+        <button class="btn active-tool" id="penTool" title="Freehand Pen (P)">✎ Pen</button>
+        <button class="btn" id="rectTool" title="Hand-drawn Box (R)">▭ Box</button>
+        <button class="btn" id="diamondTool" title="Flowchart Decision Diamond (D)">◇ Diamond</button>
+        <button class="btn" id="ellipseTool" title="Ellipse / Node (O)">◯ Circle</button>
+        <button class="btn" id="arrowTool" title="Hand-drawn Arrow (A)">➔ Arrow</button>
+        <button class="btn" id="lineTool" title="Hand-drawn Line (L)">╱ Line</button>
+        <button class="btn" id="textTool" title="Click anywhere to type (T)">T Text</button>
+        <button class="btn" id="eraserTool" title="Click/Drag to erase objects (E)">⌫ Eraser</button>
+      </div>
+      <div class="tool-group">
+        <button class="fill-toggle" id="fillToggleBtn" title="Toggle pastel fill inside Box/Diamond/Circle">Fill: Off</button>
+        <button class="swatch selected" data-color="#0b0f17" style="background:#0b0f17" aria-label="Black"></button>
+        <button class="swatch" data-color="#2563eb" style="background:#2563eb" aria-label="Blue"></button>
+        <button class="swatch" data-color="#d97706" style="background:#d97706" aria-label="Amber"></button>
+        <button class="swatch" data-color="#16a34a" style="background:#16a34a" aria-label="Green"></button>
+        <button class="swatch" data-color="#dc2626" style="background:#dc2626" aria-label="Red"></button>
+        <button class="btn" id="undoBtn">Undo</button>
+        <button class="btn" id="redoBtn">Redo</button>
+        <button class="btn" id="exportPngBtn" style="background:var(--c-sky)">Export PNG</button>
+        <button class="btn" id="clearBtn" style="background:#fee2e2">Clear</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="drawBoard"></canvas>
+    </div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:12px;font-weight:700;color:var(--muted)">
+      <span>Excalidraw Mode: Hand-drawn sketchy strokes · Use <b>↖ Select</b> to drag/move shapes &amp; text · <b>◇ Diamond</b> for flowcharts · <b>T Text</b> to type</span>
+      <span>Shortcuts: V Select · P Pen · R Box · D Diamond · O Circle · A Arrow · T Text · Del Remove selected</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const bar = document.getElementById('progressBar');
+const topCounter = document.getElementById('topCounter');
+const jumpToast = document.getElementById('jumpToast');
+let cur = 0;
+
+function go(n){
+  cur = ((n % slides.length) + slides.length) % slides.length;
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  slides[cur].scrollTop = 0;
+  bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+  const title = slides[cur].dataset.title || '';
+  topCounter.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + ' · ' + title;
+  if (slides[cur].classList.contains('board-slide')) resizeCanvas();
+}
+
+document.getElementById('nextBtn').onclick = () => go(cur + 1);
+document.getElementById('prevBtn').onclick = () => go(cur - 1);
+
+function showToast(msg){
+  jumpToast.textContent = msg;
+  jumpToast.classList.add('show');
+  clearTimeout(jumpToast._hideTimer);
+  jumpToast._hideTimer = setTimeout(() => jumpToast.classList.remove('show'), 1000);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
+  if (e.key === 'ArrowRight') { go(cur + 1); return; }
+  if (e.key === 'ArrowLeft') { go(cur - 1); return; }
+
+  if (/^[1-9]$/.test(e.key)) {
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= slides.length) {
+      go(num - 1);
+      showToast('Slide ' + String(num).padStart(2, '0') + ' · ' + (slides[num - 1].dataset.title || ''));
+    }
+    return;
+  }
+
+  if (slides[cur].classList.contains('board-slide')) {
+    const k = e.key.toLowerCase();
+    if (k === 'v') document.getElementById('selectTool').click();
+    else if (k === 'p') document.getElementById('penTool').click();
+    else if (k === 'r') document.getElementById('rectTool').click();
+    else if (k === 'd') document.getElementById('diamondTool').click();
+    else if (k === 'o') document.getElementById('ellipseTool').click();
+    else if (k === 'a') document.getElementById('arrowTool').click();
+    else if (k === 'l') document.getElementById('lineTool').click();
+    else if (k === 't') document.getElementById('textTool').click();
+    else if (k === 'e') document.getElementById('eraserTool').click();
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId !== null) {
+      saveHistory();
+      elements = elements.filter(el => el.id !== selectedId);
+      selectedId = null;
+      renderBoard();
+    }
+  }
+});
+
+let sx = 0, sy = 0;
+document.querySelector('.stage').addEventListener('touchstart', e => {
+  if (slides[cur].classList.contains('board-slide')) return;
+  sx = e.changedTouches[0].screenX;
+  sy = e.changedTouches[0].screenY;
+}, {passive: true});
+
+document.querySelector('.stage').addEventListener('touchend', e => {
+  if (slides[cur].classList.contains('board-slide')) return;
+  const dx = e.changedTouches[0].screenX - sx;
+  const dy = e.changedTouches[0].screenY - sy;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    go(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive: true});
+
+/* ================= 15-QUESTION QUIZ ENGINE ================= */
+const quizData = [
+  {
+    tag: "Q1 · Data Types & Memory",
+    q: "Why must you specify a data type (like int or double) before declaring a variable in C++?",
+    code: null,
+    opts: [
+      "So the compiler knows how many bytes to reserve and how to interpret the bits",
+      "Because C++ only allows 4 variables per function",
+      "To automatically convert all numbers into strings",
+      "To prevent the variable from ever changing its value"
+    ],
+    ans: 0,
+    exp: "A data type acts as the blueprint: it tells the compiler the exact memory size (e.g., 4 bytes for int) and what operations are valid on those bits."
+  },
+  {
+    tag: "Q2 · Data Types & Precision",
+    q: "You need to store a population count of 8,000,000,000 (8 billion) in C++. Which data type avoids overflow?",
+    code: null,
+    opts: ["int", "char", "long long", "bool"],
+    ans: 2,
+    exp: "A standard 32-bit int maxes out around 2.14 billion (2^31 - 1). A 64-bit long long safely holds values up to ~9.22 × 10^18."
+  },
+  {
+    tag: "Q3 · typeid().name()",
+    q: "On GCC/Clang, what does the following code print?",
+    code: "int a = 10;\ndouble b = 2.5;\ncout << typeid(a + b).name();",
+    opts: ["i", "d", "id", "2.5"],
+    ans: 1,
+    exp: "When mixing int and double in an expression, C++ implicitly promotes the result to double, whose GCC/Clang typeid().name() code is 'd'."
+  },
+  {
+    tag: "Q4 · char & ASCII Promotion",
+    q: "What is the output and resulting type of ('A' + 2) in C++?",
+    code: "cout << ('A' + 2) << \" \" << typeid('A' + 2).name();",
+    opts: ["C c", "67 i", "A2 c", "Compile error"],
+    ans: 1,
+    exp: "In arithmetic expressions, char ('A' = 65) undergoes integer promotion to int ('i'), producing 67."
+  },
+  {
+    tag: "Q5 · Variables & Initialization",
+    q: "What happens if you declare a local variable inside main() without initializing it and immediately print it?",
+    code: "int x;\ncout << x;",
+    opts: [
+      "It is guaranteed to print 0",
+      "It prints an unpredictable garbage value (Undefined Behavior)",
+      "It prints NULL",
+      "It automatically asks the user for input"
+    ],
+    ans: 1,
+    exp: "Local variables in C++ are not zero-initialized by default—reading them before assigning a value causes Undefined Behavior."
+  },
+  {
+    tag: "Q6 · Variables & Constants",
+    q: "Which variable declaration is INVALID in C++?",
+    code: null,
+    opts: ["int _totalScore = 100;", "double rate2 = 4.5;", "int 2ndPlace = 20;", "const int MAX_SIZE = 50;"],
+    ans: 2,
+    exp: "Variable identifiers in C++ cannot begin with a digit (2ndPlace is invalid)."
+  },
+  {
+    tag: "Q7 · Integer Division",
+    q: "What value is stored in result?",
+    code: "int a = 9, b = 4;\ndouble result = a / b;",
+    opts: ["2.25", "2.0", "2.5", "3.0"],
+    ans: 1,
+    exp: "Because both a and b are int, (a / b) performs integer division first (yielding 2), and only then converts 2 to 2.0 for double."
+  },
+  {
+    tag: "Q8 · Explicit Type Casting",
+    q: "How do you get 2.25 from two integer variables a = 9 and b = 4?",
+    code: null,
+    opts: [
+      "static_cast<double>(a / b)",
+      "static_cast<double>(a) / b",
+      "int(a) / int(b)",
+      "a % b"
+    ],
+    ans: 1,
+    exp: "Casting a to double BEFORE the division forces floating-point division (9.0 / 4 = 2.25). Casting after (a / b) is too late."
+  },
+  {
+    tag: "Q9 · Modulo Operator (%)",
+    q: "What is the output of 23 % 5?",
+    code: null,
+    opts: ["4", "3", "4.6", "2"],
+    ans: 1,
+    exp: "23 divided by 5 is 4 with a remainder of 3. The modulo operator (%) returns the integer remainder."
+  },
+  {
+    tag: "Q10 · Prefix vs. Postfix Increment",
+    q: "What are the values of x and y after these two lines execute?",
+    code: "int x = 7;\nint y = x++;",
+    opts: ["x = 8, y = 8", "x = 8, y = 7", "x = 7, y = 8", "x = 7, y = 7"],
+    ans: 1,
+    exp: "Postfix x++ returns the original value of x (7) to y first, and then increments x to 8."
+  },
+  {
+    tag: "Q11 · Relational & Logical Operators",
+    q: "Which expression accurately checks if age is between 18 and 60 (inclusive)?",
+    code: null,
+    opts: [
+      "18 <= age <= 60",
+      "age >= 18 && age <= 60",
+      "age >= 18 || age <= 60",
+      "age == 18 && 60"
+    ],
+    ans: 1,
+    exp: "In C++, chained inequalities (18 <= age <= 60) evaluate left-to-right as booleans (0 or 1 <= 60). Always combine two comparisons with &&."
+  },
+  {
+    tag: "Q12 · Short-Circuit Evaluation",
+    q: "Why does the following code NOT crash with a division-by-zero error?",
+    code: "int den = 0;\nif (den != 0 && (100 / den) > 5) {\n    cout << \"High\";\n}",
+    opts: [
+      "C++ ignores division by zero inside if statements",
+      "Short-circuit && stops immediately because (den != 0) is false",
+      "100 / 0 evaluates to 0 in C++",
+      "den is automatically converted to 1"
+    ],
+    ans: 1,
+    exp: "With logical AND (&&), if the left operand is false, C++ never evaluates the right operand—making it a vital safety guard."
+  },
+  {
+    tag: "Q13 · Conditional Ordering (if-else)",
+    q: "If score = 95, what does this buggy ladder print?",
+    code: "if (score >= 60) cout << \"Pass\";\nelse if (score >= 90) cout << \"Topper\";",
+    opts: ["Topper", "Pass", "PassTopper", "Nothing"],
+    ans: 1,
+    exp: "if-else ladders stop at the FIRST true condition. Since 95 >= 60 is true, it prints 'Pass' and skips 'Topper'. Always put stricter conditions first!"
+  },
+  {
+    tag: "Q14 · Guard Clauses",
+    q: "What is the main benefit of using a Guard Clause at the start of a function?",
+    code: "if (balance < amount) return false;\n// proceed with withdrawal...",
+    opts: [
+      "It handles edge/invalid cases early and avoids deeply nested if-else blocks",
+      "It makes loops run twice as fast",
+      "It replaces the need for variables",
+      "It allows switch to accept double values"
+    ],
+    ans: 0,
+    exp: "Guard clauses fail fast on invalid states, keeping the main logic flat, readable, and easy to trace."
+  },
+  {
+    tag: "Q15 · switch & Fall-Through",
+    q: "What is printed when x = 2?",
+    code: "int x = 2;\nswitch (x) {\n    case 1: cout << \"A\"; break;\n    case 2: cout << \"B\";\n    case 3: cout << \"C\"; break;\n    default: cout << \"D\";\n}",
+    opts: ["B", "BC", "BCD", "C"],
+    ans: 1,
+    exp: "Because case 2 has no break statement, execution 'falls through' into case 3 and prints both B and C before hitting break."
+  }
+];
+
+let qIdx = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+const quizDotsEl = document.getElementById('quizDots');
+const quizTopicTag = document.getElementById('quizTopicTag');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizCode = document.getElementById('quizCode');
+const quizOptions = document.getElementById('quizOptions');
+const quizExplanation = document.getElementById('quizExplanation');
+const quizScorePill = document.getElementById('quizScorePill');
+const quizStatusText = document.getElementById('quizStatusText');
+
+function renderQuiz(){
+  const item = quizData[qIdx];
+  const score = userAnswers.reduce((acc, a, i) => acc + (a === quizData[i].ans ? 1 : 0), 0);
+  quizScorePill.textContent = `Score: ${score} / ${quizData.length}`;
+
+  quizDotsEl.innerHTML = '';
+  quizData.forEach((qd, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-dot' + (i === qIdx ? ' current' : '');
+    if (userAnswers[i] !== null) {
+      b.classList.add(userAnswers[i] === qd.ans ? 'correct' : 'wrong');
+    }
+    b.textContent = i + 1;
+    b.onclick = () => { qIdx = i; renderQuiz(); };
+    quizDotsEl.appendChild(b);
+  });
+
+  quizTopicTag.textContent = `${item.tag}  ·  Question ${qIdx + 1} of ${quizData.length}`;
+  quizQuestion.textContent = item.q;
+  if (item.code) {
+    quizCode.style.display = 'block';
+    quizCode.textContent = item.code;
+  } else {
+    quizCode.style.display = 'none';
+  }
+
+  quizOptions.innerHTML = '';
+  const chosen = userAnswers[qIdx];
+  item.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = String.fromCharCode(65 + idx) + '. ' + optText;
+    if (chosen !== null) {
+      btn.disabled = true;
+      if (idx === item.ans) btn.classList.add('opt-right');
+      else if (idx === chosen) btn.classList.add('opt-wrong');
+    } else {
+      btn.onclick = () => {
+        userAnswers[qIdx] = idx;
+        renderQuiz();
+      };
+    }
+    quizOptions.appendChild(btn);
+  });
+
+  if (chosen !== null) {
+    quizExplanation.classList.add('show');
+    const prefix = chosen === item.ans ? '✓ Correct! ' : '✕ Not quite. ';
+    quizExplanation.innerHTML = `<b>${prefix}</b>${item.exp}`;
+    quizStatusText.textContent = chosen === item.ans ? 'Great job!' : 'Review the explanation above';
+  } else {
+    quizExplanation.classList.remove('show');
+    quizStatusText.textContent = 'Pick an option to check your answer';
+  }
+}
+
+document.getElementById('qPrevBtn').onclick = () => {
+  qIdx = (qIdx - 1 + quizData.length) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('qNextBtn').onclick = () => {
+  qIdx = (qIdx + 1) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('resetQuizBtn').onclick = () => {
+  userAnswers = new Array(quizData.length).fill(null);
+  qIdx = 0;
+  renderQuiz();
+};
+renderQuiz();
+
+/* ================= EXCALIDRAW-LIKE VECTOR WHITEBOARD ================= */
+const canvas = document.getElementById('drawBoard');
+const wrap = document.getElementById('canvasWrap');
+const ctx = canvas.getContext('2d');
+
+let tool = 'pen';
+let color = '#0b0f17';
+let fillEnabled = false;
+let elements = [];
+let undoStack = [];
+let redoStack = [];
+let nextId = 1;
+
+let activeEl = null;
+let selectedId = null;
+let isDragging = false;
+let dragOffsetX = 0, dragOffsetY = 0;
+let activeTextarea = null;
+
+const pastelFills = {
+  '#0b0f17': 'rgba(226, 232, 240, 0.72)',
+  '#2563eb': 'rgba(219, 234, 254, 0.85)',
+  '#d97706': 'rgba(254, 243, 199, 0.88)',
+  '#16a34a': 'rgba(220, 252, 231, 0.85)',
+  '#dc2626': 'rgba(254, 226, 226, 0.85)'
+};
+
+function cloneElements(list){
+  return JSON.parse(JSON.stringify(list));
+}
+
+function saveHistory(){
+  undoStack.push(cloneElements(elements));
+  if (undoStack.length > 40) undoStack.shift();
+  redoStack = [];
+}
+
+function resizeCanvas(){
+  const rect = wrap.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  renderBoard();
+}
+window.addEventListener('resize', () => {
+  if (slides[cur].classList.contains('board-slide')) resizeCanvas();
+});
+
+function pos(e){
+  const r = canvas.getBoundingClientRect();
+  return {x: e.clientX - r.left, y: e.clientY - r.top};
+}
+
+function jitter(seed, idx, amp = 1.6){
+  const v = Math.sin(seed * 12.9898 + idx * 78.233) * 43758.5453;
+  return ((v - Math.floor(v)) - 0.5) * 2 * amp;
+}
+
+function sketchyLine(x1, y1, x2, y2, seed){
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  if (len < 1) return;
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  ctx.beginPath();
+  ctx.moveTo(x1 + jitter(seed, 1, 1.2), y1 + jitter(seed, 2, 1.2));
+  ctx.quadraticCurveTo(
+    mx + jitter(seed, 3, 2.2), my + jitter(seed, 4, 2.2),
+    x2 + jitter(seed, 5, 1.2), y2 + jitter(seed, 6, 1.2)
+  );
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x1 + jitter(seed, 7, 1.5), y1 + jitter(seed, 8, 1.5));
+  ctx.quadraticCurveTo(
+    mx + jitter(seed, 9, 2.4), my + jitter(seed, 10, 2.4),
+    x2 + jitter(seed, 11, 1.5), y2 + jitter(seed, 12, 1.5)
+  );
+  ctx.stroke();
+}
+
+function getBounds(el){
+  if (el.type === 'pen') {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    el.points.forEach(pt => {
+      if (pt.x < minX) minX = pt.x;
+      if (pt.y < minY) minY = pt.y;
+      if (pt.x > maxX) maxX = pt.x;
+      if (pt.y > maxY) maxY = pt.y;
+    });
+    return {x: minX - 6, y: minY - 6, w: Math.max(12, maxX - minX + 12), h: Math.max(12, maxY - minY + 12)};
+  }
+  if (el.type === 'text') {
+    const lines = (el.text || '').split('\n');
+    const maxChars = Math.max(...lines.map(l => l.length), 1);
+    const w = Math.max(40, maxChars * 11 + 16);
+    const h = Math.max(28, lines.length * 24 + 8);
+    return {x: el.x - 4, y: el.y - 4, w, h};
+  }
+  const x = Math.min(el.x1, el.x2);
+  const y = Math.min(el.y1, el.y2);
+  const w = Math.abs(el.x2 - el.x1);
+  const h = Math.abs(el.y2 - el.y1);
+  return {x, y, w, h};
+}
+
+function drawElement(el){
+  ctx.save();
+  ctx.strokeStyle = el.color;
+  ctx.fillStyle = el.color;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (el.type === 'pen') {
+    if (el.points.length === 1) {
+      ctx.beginPath();
+      ctx.arc(el.points[0].x, el.points[0].y, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (el.points.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(el.points[0].x, el.points[0].y);
+      for (let i = 1; i < el.points.length - 1; i++) {
+        const xc = (el.points[i].x + el.points[i + 1].x) / 2;
+        const yc = (el.points[i].y + el.points[i + 1].y) / 2;
+        ctx.quadraticCurveTo(el.points[i].x, el.points[i].y, xc, yc);
+      }
+      const last = el.points[el.points.length - 1];
+      ctx.lineTo(last.x, last.y);
+      ctx.stroke();
+    }
+  } else if (el.type === 'rect') {
+    const b = getBounds(el);
+    if (el.fill) {
+      ctx.fillStyle = pastelFills[el.color] || 'rgba(241,245,249,0.8)';
+      ctx.fillRect(b.x + 2, b.y + 2, Math.max(0, b.w - 4), Math.max(0, b.h - 4));
+    }
+    sketchyLine(b.x, b.y, b.x + b.w, b.y, el.seed + 1);
+    sketchyLine(b.x + b.w, b.y, b.x + b.w, b.y + b.h, el.seed + 2);
+    sketchyLine(b.x + b.w, b.y + b.h, b.x, b.y + b.h, el.seed + 3);
+    sketchyLine(b.x, b.y + b.h, b.x, b.y, el.seed + 4);
+  } else if (el.type === 'diamond') {
+    const b = getBounds(el);
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    if (el.fill) {
+      ctx.fillStyle = pastelFills[el.color] || 'rgba(254,243,199,0.85)';
+      ctx.beginPath();
+      ctx.moveTo(cx, b.y);
+      ctx.lineTo(b.x + b.w, cy);
+      ctx.lineTo(cx, b.y + b.h);
+      ctx.lineTo(b.x, cy);
+      ctx.closePath();
+      ctx.fill();
+    }
+    sketchyLine(cx, b.y, b.x + b.w, cy, el.seed + 1);
+    sketchyLine(b.x + b.w, cy, cx, b.y + b.h, el.seed + 2);
+    sketchyLine(cx, b.y + b.h, b.x, cy, el.seed + 3);
+    sketchyLine(b.x, cy, cx, b.y, el.seed + 4);
+  } else if (el.type === 'ellipse') {
+    const b = getBounds(el);
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    const rx = Math.max(2, b.w / 2), ry = Math.max(2, b.h / 2);
+    if (el.fill) {
+      ctx.fillStyle = pastelFills[el.color] || 'rgba(219,234,254,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.beginPath();
+      const steps = 36;
+      for (let i = 0; i <= steps; i++) {
+        const ang = (i / steps) * Math.PI * 2;
+        const jx = jitter(el.seed + pass * 50, i, 1.5);
+        const jy = jitter(el.seed + pass * 50 + 20, i, 1.5);
+        const px = cx + Math.cos(ang) * rx + jx;
+        const py = cy + Math.sin(ang) * ry + jy;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  } else if (el.type === 'line' || el.type === 'arrow') {
+    sketchyLine(el.x1, el.y1, el.x2, el.y2, el.seed);
+    if (el.type === 'arrow') {
+      const ang = Math.atan2(el.y2 - el.y1, el.x2 - el.x1);
+      const headLen = 15;
+      const ax1 = el.x2 - headLen * Math.cos(ang - Math.PI / 6);
+      const ay1 = el.y2 - headLen * Math.sin(ang - Math.PI / 6);
+      const ax2 = el.x2 - headLen * Math.cos(ang + Math.PI / 6);
+      const ay2 = el.y2 - headLen * Math.sin(ang + Math.PI / 6);
+      sketchyLine(el.x2, el.y2, ax1, ay1, el.seed + 10);
+      sketchyLine(el.x2, el.y2, ax2, ay2, el.seed + 20);
+    }
+  } else if (el.type === 'text') {
+    ctx.font = '700 19px "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive, sans-serif';
+    ctx.textBaseline = 'top';
+    const lines = (el.text || '').split('\n');
+    lines.forEach((line, i) => {
+      ctx.fillText(line, el.x, el.y + i * 24);
+    });
+  }
+
+  if (el.id === selectedId) {
+    const b = getBounds(el);
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(b.x - 5, b.y - 5, b.w + 10, b.h + 10);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffffff';
+    const corners = [
+      [b.x - 5, b.y - 5],
+      [b.x + b.w + 5, b.y - 5],
+      [b.x - 5, b.y + b.h + 5],
+      [b.x + b.w + 5, b.y + b.h + 5]
+    ];
+    corners.forEach(([cx, cy]) => {
+      ctx.fillRect(cx - 4, cy - 4, 8, 8);
+      ctx.strokeRect(cx - 4, cy - 4, 8, 8);
+    });
+  }
+  ctx.restore();
+}
+
+function renderBoard(){
+  const rect = wrap.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  elements.forEach(drawElement);
+  if (activeEl) drawElement(activeEl);
+}
+
+function hitTest(x, y){
+  for (let i = elements.length - 1; i >= 0; i--) {
+    const b = getBounds(elements[i]);
+    if (x >= b.x - 8 && x <= b.x + b.w + 8 && y >= b.y - 8 && y <= b.y + b.h + 8) {
+      return elements[i];
+    }
+  }
+  return null;
+}
+
+function commitTextInput(){
+  if (!activeTextarea) return;
+  const val = activeTextarea.value.trim();
+  const tx = parseFloat(activeTextarea.dataset.x);
+  const ty = parseFloat(activeTextarea.dataset.y);
+  activeTextarea.remove();
+  activeTextarea = null;
+  if (val) {
+    saveHistory();
+    elements.push({
+      id: nextId++,
+      type: 'text',
+      x: tx,
+      y: ty,
+      text: val,
+      color: color
+    });
+    renderBoard();
+  }
+}
+
+function spawnTextInput(x, y){
+  commitTextInput();
+  const ta = document.createElement('textarea');
+  ta.dataset.x = x;
+  ta.dataset.y = y;
+  ta.placeholder = 'Type here...';
+  ta.style.position = 'absolute';
+  ta.style.left = Math.max(6, Math.min(x, wrap.clientWidth - 190)) + 'px';
+  ta.style.top = Math.max(6, Math.min(y, wrap.clientHeight - 50)) + 'px';
+  ta.style.minWidth = '170px';
+  ta.style.minHeight = '36px';
+  ta.style.padding = '4px 8px';
+  ta.style.border = '2px dashed #2563eb';
+  ta.style.borderRadius = '6px';
+  ta.style.background = 'rgba(255,255,255,0.94)';
+  ta.style.color = color;
+  ta.style.font = '700 19px "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive, sans-serif';
+  ta.style.lineHeight = '24px';
+  ta.style.outline = 'none';
+  ta.style.resize = 'both';
+  ta.style.zIndex = '30';
+  wrap.appendChild(ta);
+  activeTextarea = ta;
+  setTimeout(() => ta.focus(), 10);
+
+  ta.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      commitTextInput();
+    } else if (e.key === 'Escape') {
+      ta.remove();
+      activeTextarea = null;
+    }
+  });
+  ta.addEventListener('blur', () => {
+    setTimeout(commitTextInput, 50);
+  });
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (activeTextarea) {
+    commitTextInput();
+    return;
+  }
+  const p = pos(e);
+
+  if (tool === 'text') {
+    selectedId = null;
+    renderBoard();
+    spawnTextInput(p.x, p.y);
+    return;
+  }
+
+  if (tool === 'select') {
+    const hit = hitTest(p.x, p.y);
+    if (hit) {
+      selectedId = hit.id;
+      isDragging = true;
+      saveHistory();
+      dragOffsetX = p.x;
+      dragOffsetY = p.y;
+      canvas.setPointerCapture(e.pointerId);
+    } else {
+      selectedId = null;
+    }
+    renderBoard();
+    return;
+  }
+
+  if (tool === 'eraser') {
+    const hit = hitTest(p.x, p.y);
+    if (hit) {
+      saveHistory();
+      elements = elements.filter(el => el.id !== hit.id);
+      if (selectedId === hit.id) selectedId = null;
+      renderBoard();
+    }
+    isDragging = true;
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+
+  canvas.setPointerCapture(e.pointerId);
+  selectedId = null;
+  const seed = Math.floor(Math.random() * 10000);
+  if (tool === 'pen') {
+    activeEl = {id: nextId++, type: 'pen', points: [{x: p.x, y: p.y}], color};
+  } else {
+    activeEl = {
+      id: nextId++,
+      type: tool,
+      x1: p.x, y1: p.y,
+      x2: p.x, y2: p.y,
+      color,
+      fill: fillEnabled,
+      seed
+    };
+  }
+  renderBoard();
+});
+
+canvas.addEventListener('pointermove', e => {
+  const p = pos(e);
+  if (tool === 'select' && isDragging && selectedId !== null) {
+    const dx = p.x - dragOffsetX;
+    const dy = p.y - dragOffsetY;
+    dragOffsetX = p.x;
+    dragOffsetY = p.y;
+    const el = elements.find(item => item.id === selectedId);
+    if (el) {
+      if (el.type === 'pen') {
+        el.points.forEach(pt => { pt.x += dx; pt.y += dy; });
+      } else if (el.type === 'text') {
+        el.x += dx; el.y += dy;
+      } else {
+        el.x1 += dx; el.y1 += dy;
+        el.x2 += dx; el.y2 += dy;
+      }
+      renderBoard();
+    }
+    return;
+  }
+
+  if (tool === 'eraser' && isDragging) {
+    const hit = hitTest(p.x, p.y);
+    if (hit) {
+      elements = elements.filter(el => el.id !== hit.id);
+      renderBoard();
+    }
+    return;
+  }
+
+  if (!activeEl) return;
+  if (activeEl.type === 'pen') {
+    activeEl.points.push({x: p.x, y: p.y});
+  } else {
+    activeEl.x2 = p.x;
+    activeEl.y2 = p.y;
+  }
+  renderBoard();
+});
+
+function finishPointer(){
+  isDragging = false;
+  if (activeEl) {
+    saveHistory();
+    elements.push(activeEl);
+    activeEl = null;
+    renderBoard();
+  }
+}
+canvas.addEventListener('pointerup', finishPointer);
+canvas.addEventListener('pointercancel', finishPointer);
+
+canvas.addEventListener('dblclick', e => {
+  const p = pos(e);
+  const hit = hitTest(p.x, p.y);
+  if (hit && hit.type === 'text') {
+    saveHistory();
+    elements = elements.filter(el => el.id !== hit.id);
+    selectedId = null;
+    renderBoard();
+    spawnTextInput(hit.x, hit.y);
+    if (activeTextarea) activeTextarea.value = hit.text;
+  }
+});
+
+const toolBtns = {
+  select: 'selectTool',
+  pen: 'penTool',
+  rect: 'rectTool',
+  diamond: 'diamondTool',
+  ellipse: 'ellipseTool',
+  arrow: 'arrowTool',
+  line: 'lineTool',
+  text: 'textTool',
+  eraser: 'eraserTool'
+};
+Object.entries(toolBtns).forEach(([name, id]) => {
+  document.getElementById(id).onclick = () => {
+    commitTextInput();
+    tool = name;
+    if (name !== 'select') selectedId = null;
+    Object.values(toolBtns).forEach(b => document.getElementById(b).classList.remove('active-tool'));
+    document.getElementById(id).classList.add('active-tool');
+    canvas.style.cursor = name === 'select' ? 'default' : (name === 'text' ? 'text' : 'crosshair');
+    renderBoard();
+  };
+});
+
+document.getElementById('fillToggleBtn').onclick = function(){
+  fillEnabled = !fillEnabled;
+  this.textContent = fillEnabled ? 'Fill: On' : 'Fill: Off';
+  this.classList.toggle('on', fillEnabled);
+  if (selectedId !== null) {
+    const el = elements.find(item => item.id === selectedId);
+    if (el && (el.type === 'rect' || el.type === 'diamond' || el.type === 'ellipse')) {
+      saveHistory();
+      el.fill = fillEnabled;
+      renderBoard();
+    }
+  }
+};
+
+document.querySelectorAll('.swatch').forEach(sw => {
+  sw.onclick = () => {
+    color = sw.dataset.color;
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+    sw.classList.add('selected');
+    if (tool === 'eraser' || tool === 'select') {
+      if (selectedId !== null) {
+        const el = elements.find(item => item.id === selectedId);
+        if (el) {
+          saveHistory();
+          el.color = color;
+          renderBoard();
+          return;
+        }
+      }
+      document.getElementById('penTool').click();
+    }
+  };
+});
+
+document.getElementById('undoBtn').onclick = () => {
+  commitTextInput();
+  if (!undoStack.length) return;
+  redoStack.push(cloneElements(elements));
+  elements = undoStack.pop();
+  selectedId = null;
+  renderBoard();
+};
+
+document.getElementById('redoBtn').onclick = () => {
+  commitTextInput();
+  if (!redoStack.length) return;
+  undoStack.push(cloneElements(elements));
+  elements = redoStack.pop();
+  selectedId = null;
+  renderBoard();
+};
+
+document.getElementById('clearBtn').onclick = () => {
+  commitTextInput();
+  if (!elements.length) return;
+  saveHistory();
+  elements = [];
+  selectedId = null;
+  renderBoard();
+};
+
+document.getElementById('exportPngBtn').onclick = () => {
+  commitTextInput();
+  selectedId = null;
+  renderBoard();
+  const rect = wrap.getBoundingClientRect();
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = rect.width * 2;
+  exportCanvas.height = rect.height * 2;
+  const ectx = exportCanvas.getContext('2d');
+  ectx.fillStyle = '#ffffff';
+  ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+  ectx.drawImage(canvas, 0, 0);
+  const link = document.createElement('a');
+  link.download = 'c2c_excalidraw_board.png';
+  link.href = exportCanvas.toDataURL('image/png');
+  link.click();
+};
+
+go(0);
+</script>
+</body>
+</html>

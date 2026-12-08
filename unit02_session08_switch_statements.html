@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C2C · Unit 02 (Session 08): switch Statements, Constant Cases &amp; Fall-Through</title>
+<style>
+:root{
+  --bg:#f8f9fa;
+  --paper:#ffffff;
+  --ink:#0b0f17;
+  --muted:#334155;
+  --border:#0b0f17;
+  --shadow:4px 4px 0 #0b0f17;
+  --shadow-lg:7px 7px 0 #0b0f17;
+  --c-seq:#dbeafe;
+  --c-adp:#fef3c7;
+  --c-asc:#dcfce7;
+  --c-uno:#ede9fe;
+  --c-sky:#e0f2fe;
+  --c-red:#fee2e2;
+  --c-slate:#f1f5f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+.topbar{
+  height:60px;padding:0 18px;background:var(--paper);
+  border-bottom:3px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.brand{font-weight:900;letter-spacing:.06em;font-size:14px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.brand-badge{background:#0b0f17;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px}
+.top-right{display:flex;align-items:center;gap:10px}
+.key-hint{
+  font-size:12px;font-weight:800;color:var(--muted);background:var(--c-slate);
+  border:2px solid var(--border);padding:4px 10px;border-radius:8px
+}
+.page-pill{
+  background:var(--c-adp);border:2.5px solid var(--border);box-shadow:3px 3px 0 var(--border);
+  padding:4px 12px;border-radius:8px;font-weight:800;font-size:13px;white-space:nowrap
+}
+.progress-track{height:6px;background:#e2e8f0;border-bottom:2px solid var(--border)}
+.progress-fill{height:100%;width:0;background:#0b0f17;transition:width .25s ease}
+
+.stage{
+  height:calc(100dvh - 66px);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px 82px;position:relative
+}
+.slide{
+  display:none;width:min(100%,1100px);max-height:100%;overflow-y:auto;
+  background:var(--paper);border:3px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow-lg);padding:clamp(18px,2.8vw,34px);
+  -webkit-overflow-scrolling:touch
+}
+.slide.active{display:block;animation:pop .18s ease}
+@keyframes pop{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.eyebrow{
+  display:inline-block;background:#0b0f17;color:#fff;font-size:11px;
+  font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;margin-bottom:8px
+}
+.h1{font-size:clamp(24px,3.4vw,38px);line-height:1.12;margin:4px 0 8px;font-weight:900;letter-spacing:-.025em}
+.sub{font-size:15px;color:var(--muted);margin:0 0 14px;font-weight:600}
+
+/* Flowchart Taxonomy Styles */
+.flow-wrap{display:flex;flex-direction:column;align-items:center;margin:10px 0 6px}
+.flow-root{
+  background:#0b0f17;color:#fff;border:3px solid var(--border);
+  padding:10px 28px;border-radius:12px;font-weight:900;font-size:17px;
+  letter-spacing:.06em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.flow-stem{width:3px;height:18px;background:var(--border)}
+.flow-bar{width:76%;height:3px;background:var(--border);position:relative}
+.flow-cols{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%
+}
+.flow-col{display:flex;flex-direction:column;align-items:center}
+.flow-drop{width:3px;height:16px;background:var(--border)}
+.pillar-node{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  padding:10px;text-align:center;font-weight:900;font-size:14.5px;
+  letter-spacing:.04em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.leaf-box{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  background:#fff;padding:11px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:8px
+}
+.leaf-item{
+  border:2.5px solid var(--border);border-radius:8px;padding:8px 10px;
+  font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:13px;
+  text-align:center;cursor:pointer;transition:transform .1s
+}
+.leaf-item:hover{transform:translate(-1px,-1px)}
+.leaf-item small{display:block;font-family:system-ui,sans-serif;font-size:11px;font-weight:700;color:var(--muted)}
+
+.bg-seq{background:var(--c-seq)}
+.bg-adp{background:var(--c-adp)}
+.bg-asc{background:var(--c-asc)}
+.bg-uno{background:var(--c-uno)}
+.bg-sky{background:var(--c-sky)}
+.bg-red{background:var(--c-red)}
+.bg-slate{background:var(--c-slate)}
+
+/* Technical Spec Grid */
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.b-card{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  box-shadow:var(--shadow);background:var(--paper);min-width:0
+}
+.b-card h3{margin:0 0 8px;font-size:15.5px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.spec-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.spec-table td{padding:7px 8px;border-bottom:2px solid #e2e8f0;vertical-align:top}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table td:first-child{font-weight:900;width:36%;color:var(--ink);white-space:nowrap}
+
+.code{
+  background:#0f172a;color:#f8fafc;border:3px solid var(--border);
+  padding:12px 14px;border-radius:12px;overflow-x:auto;
+  font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:0
+}
+.code .c{color:#94a3b8}.code .k{color:#7dd3fc}.code .s{color:#86efac}
+
+/* Possible vs Not Possible */
+.pn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pn-box{
+  border:3px solid var(--border);border-radius:12px;padding:11px 14px;
+  box-shadow:3px 3px 0 var(--border)
+}
+.pn-box.yes{background:var(--c-asc)}
+.pn-box.no{background:var(--c-red)}
+.pn-title{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.pn-box ul{margin:0;padding-left:18px;font-size:13.5px;font-weight:600}
+.pn-box li{margin-bottom:3px}
+
+/* Overview Table */
+.tbl-wrap{width:100%;overflow-x:auto;border:3px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin-top:10px}
+table.master{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;background:#fff}
+table.master th,table.master td{border-bottom:2px solid var(--border);border-right:2px solid var(--border);padding:9px 11px;text-align:left}
+table.master th:last-child,table.master td:last-child{border-right:none}
+table.master tr:last-child td{border-bottom:none}
+table.master th{background:#0b0f17;color:#fff;font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+
+/* Interactive Switch Simulator */
+.sim-box{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  background:var(--c-slate);box-shadow:var(--shadow);margin-top:10px
+}
+.sim-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.chk-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;
+  border:2.5px solid var(--border);border-radius:9px;background:#fff;
+  font-weight:800;font-size:13.5px;cursor:pointer;box-shadow:2px 2px 0 var(--border)
+}
+.chk-pill input{width:17px;height:17px;accent-color:#0b0f17;cursor:pointer}
+.btn{
+  border:2.5px solid var(--border);background:#fff;color:var(--ink);
+  padding:6px 12px;border-radius:8px;font-weight:800;font-size:13px;
+  cursor:pointer;box-shadow:3px 3px 0 var(--border)
+}
+.btn.active-btn{background:var(--c-adp)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
+.branch-step{
+  padding:8px 12px;border:2px solid var(--border);border-radius:8px;
+  background:#fff;margin-bottom:6px;font-family:ui-monospace,Consolas,monospace;
+  font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px
+}
+.branch-step.hit{background:var(--c-asc);border-width:3px}
+.branch-step.fall{background:var(--c-adp);border-width:3px}
+.branch-step.skip{background:#f8fafc;color:#64748b;border-style:dashed}
+.out-banner{
+  margin-top:10px;padding:10px 14px;border:3px solid var(--border);border-radius:10px;
+  background:#0b0f17;color:#fff;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:14px
+}
+
+/* Interactive Quiz Styles */
+.quiz-header{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  margin-bottom:10px
+}
+.quiz-dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.q-dot{
+  width:30px;height:30px;border-radius:8px;border:2.5px solid var(--border);
+  background:#fff;font-weight:900;font-size:12px;cursor:pointer;box-shadow:2px 2px 0 var(--border)
+}
+.q-dot.current{outline:3px solid #2563eb;outline-offset:1px}
+.q-dot.correct{background:var(--c-asc)}
+.q-dot.wrong{background:var(--c-red)}
+.quiz-card{
+  border:3px solid var(--border);border-radius:14px;padding:18px;
+  background:var(--c-slate);box-shadow:var(--shadow)
+}
+.quiz-q{font-size:17px;font-weight:900;margin:0 0 12px;line-height:1.35}
+.quiz-code{
+  background:#0f172a;color:#f8fafc;border:2.5px solid var(--border);
+  padding:10px 12px;border-radius:10px;font:13px/1.45 ui-monospace,Consolas,monospace;
+  white-space:pre;margin:0 0 12px;overflow-x:auto
+}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{
+  text-align:left;padding:11px 14px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer;
+  box-shadow:3px 3px 0 var(--border);transition:transform .08s
+}
+.opt-btn:hover:not(:disabled){background:var(--c-sky);transform:translate(-1px,-1px)}
+.opt-btn:disabled{cursor:default}
+.opt-btn.opt-right{background:var(--c-asc);font-weight:800}
+.opt-btn.opt-wrong{background:var(--c-red);font-weight:800}
+.quiz-exp{
+  margin-top:12px;padding:10px 13px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font-size:13.5px;font-weight:600;display:none
+}
+.quiz-exp.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+
+/* Jump Toast & Nav */
+.jump-toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#0b0f17;color:#fff;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  padding:8px 18px;border-radius:10px;font-weight:900;font-size:14px;
+  letter-spacing:.05em;z-index:100;display:none
+}
+.jump-toast.show{display:block}
+.nav-btn{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:48px;height:48px;border-radius:12px;border:3px solid var(--border);
+  background:#fff;box-shadow:var(--shadow);font-size:26px;font-weight:900;
+  cursor:pointer;color:var(--ink);display:grid;place-items:center;z-index:20
+}
+.nav-btn:hover{background:var(--c-adp)}
+#prevBtn{left:18px}#nextBtn{right:18px}
+.footer-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-top:14px;padding-top:10px;border-top:2px solid #e2e8f0;
+  font-size:12.5px;font-weight:700;color:var(--muted)
+}
+code.in{background:var(--c-slate);border:1.5px solid var(--border);padding:1px 6px;border-radius:5px;font:12.5px ui-monospace,Consolas,monospace;font-weight:700}
+
+@media(max-width:860px){
+  .flow-bar{display:none}
+  .flow-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid,.quiz-opts{grid-template-columns:1fr}
+  .key-hint{display:none}
+}
+@media(max-width:680px){
+  .topbar{height:56px;padding:0 12px}
+  .brand{font-size:12px}
+  .stage{height:calc(100dvh - 62px);padding:10px 10px 66px;align-items:stretch}
+  .slide{padding:16px 14px;border-radius:14px}
+  .flow-cols,.pn-grid{grid-template-columns:1fr}
+  .nav-btn{top:auto;bottom:10px;transform:none;width:46px;height:44px;font-size:22px}
+  #prevBtn{left:14px}#nextBtn{right:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-badge">C2C</span> UNIT 02 · SESSION 08: SWITCH STATEMENTS</div>
+  <div class="top-right">
+    <span class="key-hint">Keys: 1–9 to jump</span>
+    <div class="page-pill" id="topCounter">01 / 09 · OVERVIEW</div>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+<div class="jump-toast" id="jumpToast">Slide</div>
+
+<main class="stage">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous slide">‹</button>
+  <button class="nav-btn" id="nextBtn" aria-label="Next slide">›</button>
+
+  <!-- SLIDE 01: SIMPLE ROADMAP -->
+  <section class="slide active" data-title="OVERVIEW">
+    <div class="eyebrow">01 · Unit 02 · Session 08 (Thu, 03 Dec 2026)</div>
+    <h1 class="h1"><code class="in">switch</code> Statements: Clean Menus, Fixed Cases &amp; <code class="in">break;</code></h1>
+    <p class="sub">When you want to compare <b>one single variable</b> against exact fixed values (like menu numbers or operator characters), <code class="in">switch</code> jumps straight to the match without repeating <code class="in">else if</code>.</p>
+
+    <div class="flow-wrap">
+      <div class="flow-root">HOW SWITCH WORKS IN C++</div>
+      <div class="flow-stem"></div>
+      <div class="flow-bar"></div>
+      <div class="flow-cols">
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-seq">1. Basic Setup</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-seq" onclick="go(1)">switch &amp; case<small>Jump straight to exact match</small></div>
+            <div class="leaf-item bg-seq" onclick="go(1)">int &amp; char Only<small>Fixed constant labels</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-red">2. Sliding Trap</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-red" onclick="go(2)">Missing break;<small>Why C++ keeps sliding down</small></div>
+            <div class="leaf-item bg-asc" onclick="go(2)">Intentional Grouping<small>Stacking cases cleanly</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-adp">3. Live &amp; Rules</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-adp" onclick="go(3)">Live Switch Tester<small>Toggle break; &amp; watch flow</small></div>
+            <div class="leaf-item bg-sky" onclick="go(4)">switch vs if-else<small>Picking the right tool</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-uno">4. Code &amp; Quiz</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-uno" onclick="go(5)">Calculator &amp; Traps<small>Divide-by-zero + variable scope</small></div>
+            <div class="leaf-item bg-uno" onclick="go(8)">15-Question Quiz<small>Test everything in plain English</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ What You Will Master Today</div>
+        <ul>
+          <li>Building clean menu dispatchers with <code class="in">switch</code>, <code class="in">case</code>, <code class="in">break</code>, and <code class="in">default</code>.</li>
+          <li>How <code class="in">break;</code> stops sliding down (fall-through) and when stacking cases together is actually useful.</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Tomorrow · Session 09 (Fri, 04 Dec 2026)</div>
+        <ul>
+          <li><b>Unit 02 Practice Lab:</b> Full blank-screen practice day solving 6 unseen <code class="in">if-else</code> and <code class="in">switch</code> problems with 3-line dry-run comments!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Click any card above or press keys 1–9 · Slide 09 has a 15-question quiz</span>
+      <span>Slide 01 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: ANATOMY OF SWITCH -->
+  <section class="slide" data-title="SWITCH ANATOMY">
+    <div class="eyebrow">02 · Core Building Blocks</div>
+    <h1 class="h1">Anatomy of a <code class="in">switch</code> Statement</h1>
+    <p class="sub">Think of <code class="in">switch</code> like an elevator: it looks at the floor number inside <code class="in">switch(var)</code> and jumps straight to the matching <code class="in">case</code> door.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-seq">
+        <h3>The 4 Rules of <code class="in">switch</code></h3>
+        <table class="spec-table">
+          <tr><td><code class="in">switch (expr)</code></td><td>Must give a whole number (<code class="in">int</code>, <code class="in">long</code>) or single character (<code class="in">char</code>).</td></tr>
+          <tr><td><code class="in">case value:</code></td><td>Must be a <b>fixed constant</b> (like <code class="in">1</code> or <code class="in">'A'</code>) followed by a colon <code class="in">:</code>—never a variable!</td></tr>
+          <tr><td><code class="in">break;</code></td><td>Exits the <code class="in">switch</code> curly braces immediately.</td></tr>
+          <tr><td><code class="in">default:</code></td><td>Optional backup block (just like <code class="in">else</code>) when no <code class="in">case</code> matches.</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Clean Menu Dispatcher Example</h3>
+        <div class="code"><span class="k">int</span> option;
+cin &gt;&gt; option;
+
+<span class="k">switch</span> (option) {
+    <span class="k">case</span> 1:
+        cout &lt;&lt; <span class="s">"1. Check Balance"</span>;
+        <span class="k">break</span>;
+    <span class="k">case</span> 2:
+        cout &lt;&lt; <span class="s">"2. Withdraw Cash"</span>;
+        <span class="k">break</span>;
+    <span class="k">case</span> 3:
+        cout &lt;&lt; <span class="s">"3. Change PIN"</span>;
+        <span class="k">break</span>;
+    <span class="k">default</span>:
+        cout &lt;&lt; <span class="s">"Invalid menu choice!"</span>;
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ What Is Allowed in <code class="in">case</code></div>
+        <ul>
+          <li>Numbers (<code class="in">case 1:</code>, <code class="in">case -5:</code>) and single characters in single quotes (<code class="in">case 'Y':</code>, <code class="in">case '+':</code>).</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Compile Errors in <code class="in">switch</code></div>
+        <ul>
+          <li>Duplicate case values (<code class="in">case 1:</code> twice), variables (<code class="in">case x:</code>), decimals (<code class="in">case 1.5:</code>), or double-quoted text (<code class="in">case "hi":</code>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: What happens when you forget break; (Slide 03)</span>
+      <span>Slide 02 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: MISSING BREAK VS INTENTIONAL GROUPING -->
+  <section class="slide" data-title="BREAK &amp; GROUPING">
+    <div class="eyebrow">03 · How C++ Moves Inside switch</div>
+    <h1 class="h1">Missing <code class="in">break;</code> vs. Smart Case Grouping</h1>
+    <p class="sub"><code class="in">case</code> labels are only <b>entry doors</b>, not walls. Without <code class="in">break;</code>, C++ keeps running every line below until it hits a <code class="in">break;</code> or the closing <code class="in">}</code>.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-red">
+        <h3>✕ Accidental Bug (Forgot <code class="in">break;</code>)</h3>
+        <div class="code"><span class="k">char</span> grade = <span class="s">'B'</span>;
+
+<span class="k">switch</span> (grade) {
+    <span class="k">case</span> <span class="s">'A'</span>:
+        cout &lt;&lt; <span class="s">"Topper! "</span>;
+        <span class="k">break</span>;
+    <span class="k">case</span> <span class="s">'B'</span>:
+        cout &lt;&lt; <span class="s">"Great! "</span>;   <span class="c">// Enters here... NO break!</span>
+    <span class="k">case</span> <span class="s">'C'</span>:
+        cout &lt;&lt; <span class="s">"Passed! "</span>;  <span class="c">// Slides straight into C!</span>
+        <span class="k">break</span>;
+}
+<span class="c">// Prints: Great! Passed!</span></div>
+      </div>
+
+      <div class="b-card bg-asc">
+        <h3>✓ Smart Use (Grouping Same Outputs)</h3>
+        <div class="code"><span class="k">char</span> ch;
+cin &gt;&gt; ch;
+
+<span class="k">switch</span> (ch) {
+    <span class="k">case</span> <span class="s">'a'</span>:
+    <span class="k">case</span> <span class="s">'e'</span>:
+    <span class="k">case</span> <span class="s">'i'</span>:
+    <span class="k">case</span> <span class="s">'o'</span>:
+    <span class="k">case</span> <span class="s">'u'</span>:
+        cout &lt;&lt; <span class="s">"Lowercase Vowel"</span>;
+        <span class="k">break</span>;
+    <span class="k">default</span>:
+        cout &lt;&lt; <span class="s">"Not a lowercase vowel"</span>;
+}</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ When Sliding Down Is Great</div>
+        <ul>
+          <li>Stacking empty cases (<code class="in">case 'Y': case 'y':</code> or months with 31 days) avoids copying the same <code class="in">cout</code> line!</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ When Sliding Down Is a Bug</div>
+        <ul>
+          <li>Anytime a <code class="in">case</code> has its own action and you forget <code class="in">break;</code> at the end of it.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Interactive Switch Flow &amp; Missing-Break Simulator (Slide 04)</span>
+      <span>Slide 03 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: LIVE INTERACTIVE SWITCH SIMULATOR -->
+  <section class="slide" data-title="LIVE SWITCH TESTER">
+    <div class="eyebrow">04 · Interactive Walkthrough</div>
+    <h1 class="h1">Watch How <code class="in">switch</code> Jumps &amp; Slides Live</h1>
+    <p class="sub">Pick a <code class="in">day</code> number and toggle the <code class="in">break;</code> checkboxes on or off to see why missing a <code class="in">break;</code> prints extra lines.</p>
+
+    <div class="sim-box">
+      <div class="sim-controls">
+        <span style="font-weight:900;font-size:14px">Pick <code class="in">day</code>:</span>
+        <button class="btn" id="dayBtn1" onclick="setDay(1)">1 (Mon)</button>
+        <button class="btn" id="dayBtn2" onclick="setDay(2)">2 (Tue)</button>
+        <button class="btn" id="dayBtn3" onclick="setDay(3)">3 (Wed)</button>
+        <button class="btn" id="dayBtn9" onclick="setDay(9)">9 (Invalid)</button>
+        <label class="chk-pill"><input type="checkbox" id="brk1"> break; after Case 1</label>
+        <label class="chk-pill"><input type="checkbox" id="brk2" checked> break; after Case 2</label>
+      </div>
+
+      <div id="switchTrace"></div>
+      <div class="out-banner" id="switchOutBanner">Screen Output: </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Try turning OFF "break; after Case 1" with day = 1 to see fall-through in action!</span>
+      <span>Slide 04 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: SWITCH VS IF-ELSE -->
+  <section class="slide" data-title="SWITCH VS IF-ELSE">
+    <div class="eyebrow">05 · Choosing the Right Tool</div>
+    <h1 class="h1"><code class="in">switch</code> vs. <code class="in">if-else</code>: Which One Should You Pick?</h1>
+    <p class="sub">Both make decisions, but each one shines in a completely different situation.</p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>Question</th>
+            <th>Use <code class="in">switch</code></th>
+            <th>Use <code class="in">if - else if - else</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>How many variables?</b></td>
+            <td>Checking <b>1 single variable</b> (<code class="in">switch(choice)</code>)</td>
+            <td>Comparing <b>multiple variables</b> (<code class="in">age &gt;= 18 &amp;&amp; hasID</code>)</td>
+          </tr>
+          <tr>
+            <td><b>Type of check?</b></td>
+            <td>Exact fixed matches (<code class="in">== 1</code>, <code class="in">== 'A'</code>)</td>
+            <td>Ranges and inequalities (<code class="in">marks &gt;= 90</code>, <code class="in">temp &lt; 0</code>)</td>
+          </tr>
+          <tr>
+            <td><b>Allowed data types?</b></td>
+            <td>Only <code class="in">int</code>, <code class="in">long</code>, <code class="in">char</code></td>
+            <td>All types: <code class="in">int</code>, <code class="in">double</code>, <code class="in">string</code>, <code class="in">bool</code></td>
+          </tr>
+          <tr>
+            <td><b>Best real-world fit?</b></td>
+            <td>Calculators, ATM menus, days of week, month days</td>
+            <td>Grade slabs, tax brackets, login guards, triangle checks</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Simple Rule of Thumb</div>
+        <ul>
+          <li>If every branch looks like <code class="in">if (x == 1) ... else if (x == 2) ...</code>, convert it to a clean <code class="in">switch (x)</code>!</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Don't Force <code class="in">switch</code> on Ranges</div>
+        <ul>
+          <li>Never write 10 cases (<code class="in">case 90: case 91: ... case 100:</code>) just to avoid writing <code class="in">if (marks &gt;= 90)</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Complete Calculator Example &amp; Hidden Variable-Inside-Case Trap (Slide 06)</span>
+      <span>Slide 05 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: REAL CALCULATOR + VARIABLE SCOPE TRAP -->
+  <section class="slide" data-title="CALCULATOR &amp; TRAPS">
+    <div class="eyebrow">06 · Real-World Build &amp; Subtle Trap</div>
+    <h1 class="h1">Menu Calculator + Variable Inside <code class="in">case</code> Trap</h1>
+    <p class="sub">Notice how we combine a <code class="in">switch</code> dispatcher with a safe divide-by-zero <code class="in">if</code> guard inside <code class="in">case '/':</code>.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-slate">
+        <h3>Complete Safe Calculator</h3>
+        <div class="code"><span class="k">double</span> a, b;
+<span class="k">char</span> op;
+cin &gt;&gt; a &gt;&gt; op &gt;&gt; b;
+
+<span class="k">switch</span> (op) {
+    <span class="k">case</span> <span class="s">'+'</span>: cout &lt;&lt; a + b; <span class="k">break</span>;
+    <span class="k">case</span> <span class="s">'-'</span>: cout &lt;&lt; a - b; <span class="k">break</span>;
+    <span class="k">case</span> <span class="s">'*'</span>: cout &lt;&lt; a * b; <span class="k">break</span>;
+    <span class="k">case</span> <span class="s">'/'</span>:
+        <span class="k">if</span> (b == 0) cout &lt;&lt; <span class="s">"Cannot divide by 0"</span>;
+        <span class="k">else</span> cout &lt;&lt; a / b;
+        <span class="k">break</span>;
+    <span class="k">default</span>:  cout &lt;&lt; <span class="s">"Unknown operator"</span>;
+}</div>
+      </div>
+
+      <div class="b-card bg-red">
+        <h3>Compiler Trap: New Variables in <code class="in">case</code></h3>
+        <div class="code"><span class="k">switch</span> (choice) {
+    <span class="k">case</span> 1:
+        <span class="k">int</span> x = 10;   <span class="c">// ERROR! Jumps past initialization</span>
+        cout &lt;&lt; x;
+        <span class="k">break</span>;
+    <span class="k">case</span> 2:
+        cout &lt;&lt; <span class="s">"Hi"</span>;
+        <span class="k">break</span>;
+}
+
+<span class="c">// FIX: Wrap that case body in { } braces!</span>
+<span class="k">case</span> 1: {
+    <span class="k">int</span> x = 10;       <span class="c">// Safe inside its own { } scope</span>
+    cout &lt;&lt; x;
+    <span class="k">break</span>;
+}</div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Today's 4 Blank-Screen Coding Tasks (Slide 07)</span>
+      <span>Slide 06 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: TODAY'S 4 CODING DRILLS -->
+  <section class="slide" data-title="TODAY'S TASKS">
+    <div class="eyebrow">07 · Blank-Screen Coding Practice (Session 08)</div>
+    <h1 class="h1">Today's 4 <code class="in">switch</code> Practice Problems</h1>
+    <p class="sub">Write every solution from a <b>blank screen</b> without copy-pasting, and always test an invalid input to verify your <code class="in">default:</code> block.</p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Problem</th>
+            <th>What Your Program Should Do</th>
+            <th>Test Inputs to Verify</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>01</b></td>
+            <td><b>Smart AC Controller</b></td>
+            <td>Take <code class="in">char mode</code>: <code class="in">'C'/'c'</code> &rarr; Cooling 22C; <code class="in">'H'/'h'</code> &rarr; Heating 28C; <code class="in">'F'/'f'</code> &rarr; Fan Only; <code class="in">'O'/'o'</code> &rarr; Off; else <code class="in">Invalid Mode</code>.</td>
+            <td><code class="in">'c'</code>, <code class="in">'H'</code>, <code class="in">'x'</code></td>
+          </tr>
+          <tr>
+            <td><b>02</b></td>
+            <td><b>Days in a Month</b></td>
+            <td>Take <code class="in">int month</code> (1–12): group 31-day months together, 30-day months together, <code class="in">2</code> &rarr; 28 Days, else <code class="in">Invalid Month</code>.</td>
+            <td><code class="in">2</code>, <code class="in">9</code>, <code class="in">12</code>, <code class="in">15</code></td>
+          </tr>
+          <tr>
+            <td><b>03</b></td>
+            <td><b>Traffic Light Action</b></td>
+            <td>Take <code class="in">char light</code>: <code class="in">'R'/'r'</code> &rarr; Stop; <code class="in">'Y'/'y'</code> &rarr; Slow Down; <code class="in">'G'/'g'</code> &rarr; Go; else <code class="in">Broken Signal</code>.</td>
+            <td><code class="in">'R'</code>, <code class="in">'y'</code>, <code class="in">'B'</code></td>
+          </tr>
+          <tr>
+            <td><b>04</b></td>
+            <td><b>Menu Area Calculator</b></td>
+            <td>Take <code class="in">int choice</code>: <code class="in">1</code> &rarr; read radius <code class="in">r</code> &amp; print circle area (<code class="in">3.14 * r * r</code>); <code class="in">2</code> &rarr; read <code class="in">l, w</code> &amp; print rectangle area; <code class="in">3</code> &rarr; read side <code class="in">s</code> &amp; print square area. (Use <code class="in">{ }</code> inside each case!)</td>
+            <td><code class="in">1 5</code>, <code class="in">2 4 6</code>, <code class="in">3 7</code>, <code class="in">8</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Checklist Before Submitting</div>
+        <ul>
+          <li>Did you put <code class="in">break;</code> at the end of every group, and did you include a <code class="in">default:</code> fallback?</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Tomorrow's Lab (Session 09)</div>
+        <ul>
+          <li>Full zero-lecture practice day covering everything in Unit 02 (<code class="in">if-else</code> ladders, <code class="in">&amp;&amp;</code>/<code class="in">||</code>/<code class="in">!</code>, flat checks, and <code class="in">switch</code>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: 15-Question Plain-English Quiz on Slide 08</span>
+      <span>Slide 07 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 08: 15-QUESTION QUIZ IN PLAIN ENGLISH -->
+  <section class="slide" data-title="15-QUESTION QUIZ">
+    <div class="quiz-header">
+      <div>
+        <div class="eyebrow" style="margin-bottom:4px">08 · Quick Self-Check</div>
+        <h1 class="h1" style="margin:0;font-size:clamp(22px,2.8vw,30px)">15-Question <code class="in">switch</code> Quiz (Plain English)</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="page-pill bg-asc" id="quizScorePill">Score: 0 / 15</span>
+        <button class="btn" id="resetQuizBtn">Restart Quiz</button>
+      </div>
+    </div>
+
+    <div class="quiz-dots" id="quizDots"></div>
+
+    <div class="quiz-card">
+      <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px" id="quizTopicTag">Question 1 of 15</div>
+      <div class="quiz-q" id="quizQuestion"></div>
+      <pre class="quiz-code" id="quizCode" style="display:none"></pre>
+      <div class="quiz-opts" id="quizOptions"></div>
+      <div class="quiz-exp" id="quizExplanation"></div>
+      <div class="quiz-nav">
+        <button class="btn" id="qPrevBtn">&larr; Previous</button>
+        <span style="font-size:12.5px;font-weight:800;color:var(--muted)" id="quizStatusText">Choose an answer below</span>
+        <button class="btn" id="qNextBtn" style="background:var(--c-adp)">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Click any number box (1–15) above to jump to that question</span>
+      <span>Slide 08 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 09: UNIT 02 RECAP & TOMORROW'S LAB PREP -->
+  <section class="slide" data-title="UNIT 02 RECAP">
+    <div class="eyebrow">09 · Unit 02 Summary &amp; Tomorrow's Practice Lab</div>
+    <h1 class="h1">Unit 02 Decision Control — Complete Cheat Sheet</h1>
+    <p class="sub">Tomorrow (Session 09) is our Unit 02 Blank-Screen Practice Lab. Review these 4 rules tonight so you can solve all 6 lab problems smoothly.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-asc">
+        <h3>1. <code class="in">if - else if - else</code> Ladders</h3>
+        <table class="spec-table">
+          <tr><td>Order</td><td>Put the <b>strictest / highest</b> condition at the top.</td></tr>
+          <tr><td>Border Numbers</td><td>Test <code class="in">N - 1</code>, <code class="in">N</code>, and <code class="in">N + 1</code> (<code class="in">&lt;</code> vs <code class="in">&lt;=</code>).</td></tr>
+          <tr><td>Typos</td><td>Use <code class="in">==</code> (not <code class="in">=</code>), no <code class="in">;</code> after <code class="in">)</code>, and no <code class="in">10 &lt; x &lt; 20</code>.</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-seq">
+        <h3>2. <code class="in">&amp;&amp;</code>, <code class="in">||</code>, <code class="in">!</code> &amp; Flat Checks</h3>
+        <table class="spec-table">
+          <tr><td>Safety Left</td><td>Put <code class="in">b != 0</code> on the left of <code class="in">&amp;&amp;</code> before <code class="in">a / b</code>.</td></tr>
+          <tr><td>Brackets</td><td>Wrap <code class="in">||</code> in round brackets when mixing with <code class="in">&amp;&amp;</code>.</td></tr>
+          <tr><td>Flat Style</td><td>Reject invalid inputs early at the top instead of deep nesting.</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="b-card bg-uno" style="margin-top:14px">
+      <h3>3. <code class="in">switch</code> Statements</h3>
+      <p style="margin:0;font-size:14px;font-weight:600;color:var(--ink)">Use <code class="in">switch(var)</code> only for exact constant matches on <code class="in">int</code> or <code class="in">char</code>. Always end each case group with <code class="in">break;</code>, wrap new local variables inside <code class="in">{ }</code> braces, and include a <code class="in">default:</code> fallback.</p>
+    </div>
+
+    <div class="footer-bar">
+      <span>Unit 02 · Session 08 Complete · See you tomorrow for the Unit 02 Practice Lab!</span>
+      <span>Slide 09 / 09</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const bar = document.getElementById('progressBar');
+const topCounter = document.getElementById('topCounter');
+const jumpToast = document.getElementById('jumpToast');
+let cur = 0;
+
+function go(n){
+  cur = ((n % slides.length) + slides.length) % slides.length;
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  slides[cur].scrollTop = 0;
+  bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+  const title = slides[cur].dataset.title || '';
+  topCounter.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + ' · ' + title;
+}
+
+document.getElementById('nextBtn').onclick = () => go(cur + 1);
+document.getElementById('prevBtn').onclick = () => go(cur - 1);
+
+function showToast(msg){
+  jumpToast.textContent = msg;
+  jumpToast.classList.add('show');
+  clearTimeout(jumpToast._hideTimer);
+  jumpToast._hideTimer = setTimeout(() => jumpToast.classList.remove('show'), 1000);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') { go(cur + 1); return; }
+  if (e.key === 'ArrowLeft') { go(cur - 1); return; }
+
+  if (/^[1-9]$/.test(e.key)) {
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= slides.length) {
+      go(num - 1);
+      showToast('Slide ' + String(num).padStart(2, '0') + ' · ' + (slides[num - 1].dataset.title || ''));
+    } else {
+      showToast('Slide #' + num + ' out of range (1–' + slides.length + ')');
+    }
+  }
+});
+
+let sx = 0, sy = 0;
+document.querySelector('.stage').addEventListener('touchstart', e => {
+  sx = e.changedTouches[0].screenX;
+  sy = e.changedTouches[0].screenY;
+}, {passive: true});
+
+document.querySelector('.stage').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - sx;
+  const dy = e.changedTouches[0].screenY - sy;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    go(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive: true});
+
+/* ================= INTERACTIVE SWITCH SIMULATOR ================= */
+let selectedDay = 1;
+const brk1 = document.getElementById('brk1');
+const brk2 = document.getElementById('brk2');
+const switchTrace = document.getElementById('switchTrace');
+const switchOutBanner = document.getElementById('switchOutBanner');
+
+function setDay(d){
+  selectedDay = d;
+  renderSwitch();
+}
+
+function renderSwitch(){
+  [1, 2, 3, 9].forEach(d => {
+    const btn = document.getElementById('dayBtn' + d);
+    if (btn) btn.classList.toggle('active-btn', d === selectedDay);
+  });
+
+  const blocks = [
+    { key: 1, label: 'case 1: cout << "Monday ";', out: 'Monday ', hasBreak: brk1.checked },
+    { key: 2, label: 'case 2: cout << "Tuesday ";', out: 'Tuesday ', hasBreak: brk2.checked },
+    { key: 3, label: 'case 3: cout << "Wednesday ";', out: 'Wednesday ', hasBreak: true },
+    { key: 'default', label: 'default: cout << "Invalid Day";', out: 'Invalid Day', hasBreak: true }
+  ];
+
+  const hasExactMatch = [1, 2, 3].includes(selectedDay);
+  let activeFlow = false;
+  let exited = false;
+  let printed = '';
+
+  switchTrace.innerHTML = blocks.map(b => {
+    if (exited) {
+      return `<div class="branch-step skip"><span>${b.label} ${b.hasBreak ? 'break;' : '// NO break!'}</span><span>SKIPPED (already exited switch)</span></div>`;
+    }
+
+    const isEntry = hasExactMatch ? (b.key === selectedDay) : (b.key === 'default');
+
+    if (!activeFlow && !isEntry) {
+      return `<div class="branch-step skip"><span>${b.label} ${b.hasBreak ? 'break;' : '// NO break!'}</span><span>Jumped past (day != ${b.key})</span></div>`;
+    }
+
+    if (isEntry) {
+      activeFlow = true;
+      printed += b.out;
+      if (b.hasBreak) {
+        exited = true;
+        return `<div class="branch-step hit"><span>${b.label} break;</span><span>MATCHED &amp; EXITED at break;</span></div>`;
+      } else {
+        return `<div class="branch-step fall"><span>${b.label} // NO break!</span><span>MATCHED — NO break, sliding down ↓</span></div>`;
+      }
+    }
+
+    // Falling through from an earlier case without break
+    printed += b.out;
+    if (b.hasBreak) {
+      exited = true;
+      return `<div class="branch-step fall"><span>${b.label} break;</span><span>SLID INTO THIS CASE &amp; hit break;</span></div>`;
+    } else {
+      return `<div class="branch-step fall"><span>${b.label} // NO break!</span><span>SLID INTO THIS CASE — still no break ↓</span></div>`;
+    }
+  }).join('');
+
+  switchOutBanner.textContent = 'Screen Output: "' + printed + '"';
+}
+
+brk1.addEventListener('change', renderSwitch);
+brk2.addEventListener('change', renderSwitch);
+renderSwitch();
+
+/* ================= 15-QUESTION QUIZ (PLAIN ENGLISH, NO JARGON) ================= */
+const quizData = [
+  {
+    tag: "Question 1 · Allowed Variable Types",
+    q: "Which variable types can you put inside switch(var) in C++?",
+    code: null,
+    opts: [
+      "Whole numbers (int, long) and single characters (char)",
+      "Decimal numbers (double, float) and words (string)",
+      "Only bool (true or false)",
+      "Any variable type in C++"
+    ],
+    ans: 0,
+    exp: "switch only works with integer-based types like int, long, and char—never double or string."
+  },
+  {
+    tag: "Question 2 · Constant Case Labels",
+    q: "Why will the code below fail to compile?",
+    code: "int target = 5, x = 5;\nswitch (x) {\n    case target:\n        cout << \"Match\";\n        break;\n}",
+    opts: [
+      "Because case values must be fixed constants (like 5), not variables like target",
+      "Because target and x cannot both equal 5",
+      "Because cout cannot be used inside switch",
+      "Because default is missing"
+    ],
+    ans: 0,
+    exp: "Every case label must be a fixed constant known before the program runs (e.g., case 5:), never a changing variable."
+  },
+  {
+    tag: "Question 3 · Missing break; Trace",
+    q: "What does this code print when x = 2?",
+    code: "int x = 2;\nswitch (x) {\n    case 1: cout << \"A\";\n    case 2: cout << \"B\";\n    case 3: cout << \"C\"; break;\n    default: cout << \"D\";\n}",
+    opts: ["B", "BC", "BCD", "ABC"],
+    ans: 1,
+    exp: "switch jumps straight to case 2, prints 'B', and because there is no break;, slides into case 3, prints 'C', and stops at break;."
+  },
+  {
+    tag: "Question 4 · default Placement",
+    q: "What does this code print when x = 99?",
+    code: "int x = 99;\nswitch (x) {\n    case 1: cout << \"One\"; break;\n    case 2: cout << \"Two\"; break;\n    default: cout << \"Other\";\n}",
+    opts: ["One", "Two", "Other", "Nothing prints"],
+    ans: 2,
+    exp: "Since 99 does not match case 1 or case 2, C++ jumps to the default: block and prints 'Other'."
+  },
+  {
+    tag: "Question 5 · Grouping Multiple Cases",
+    q: "What does this code print when ch = 'E'?",
+    code: "char ch = 'E';\nswitch (ch) {\n    case 'A':\n    case 'E':\n    case 'I':\n        cout << \"Vowel\";\n        break;\n    default:\n        cout << \"Consonant\";\n}",
+    opts: ["Vowel", "Consonant", "Nothing", "Error"],
+    ans: 0,
+    exp: "C++ enters at case 'E':, slides down past case 'I':, prints 'Vowel', and exits at break;."
+  },
+  {
+    tag: "Question 6 · Single vs Double Quotes",
+    q: "Which case label is written properly for a char variable op?",
+    code: null,
+    opts: [
+      "case '+':",
+      "case \"+\":",
+      "case +:",
+      "case ('+'):"
+    ],
+    ans: 0,
+    exp: "Single characters in C++ always use single quotes ('+'), followed by a colon (:)."
+  },
+  {
+    tag: "Question 7 · Ranges in switch",
+    q: "Can you check if marks are between 80 and 100 using: case (marks >= 80): ?",
+    code: null,
+    opts: [
+      "No — switch only matches exact fixed values; use if-else for ranges",
+      "Yes — switch works with any >= or <= check",
+      "Yes — if marks is an int",
+      "Only if default is removed"
+    ],
+    ans: 0,
+    exp: "switch cannot test ranges like >= 80. Use if-else whenever your conditions involve <, <=, >, or >=."
+  },
+  {
+    tag: "Question 8 · Duplicate Cases",
+    q: "What happens if you write two cases with the exact same value (two case 1: blocks) in one switch?",
+    code: null,
+    opts: [
+      "The compiler gives an error because duplicate case values are not allowed",
+      "C++ runs the first case 1 and ignores the second",
+      "C++ runs both case 1 blocks",
+      "C++ runs only the second case 1"
+    ],
+    ans: 0,
+    exp: "Every case label inside the same switch must be unique—duplicate values cause a compile error."
+  },
+  {
+    tag: "Question 9 · Variable Inside a Case",
+    q: "How should you declare a brand-new variable (like int area = 25;) inside a single case block?",
+    code: null,
+    opts: [
+      "Wrap that case's lines inside curly braces { ... }",
+      "Put the variable after break;",
+      "Use #define inside the case",
+      "Variables can never be created inside switch"
+    ],
+    ans: 0,
+    exp: "Wrapping the case body in { ... } creates a local scope so other cases cannot jump past your variable's setup."
+  },
+  {
+    tag: "Question 10 · default Without break;",
+    q: "If default: is placed at the VERY TOP of a switch without a break;, and no case matches, what happens?",
+    code: "int n = 5;\nswitch (n) {\n    default: cout << \"Def \";\n    case 1: cout << \"One \"; break;\n}",
+    opts: ["Def ", "Def One ", "One ", "Error because default must be at the bottom"],
+    ans: 1,
+    exp: "Even though default is usually placed at the bottom, if it sits above other cases without a break;, it will slide down into case 1!"
+  },
+  {
+    tag: "Question 11 · Comparing switch and if-else",
+    q: "Which situation is the BEST fit for a switch statement?",
+    code: null,
+    opts: [
+      "A calculator menu choosing between '+', '-', '*', and '/'",
+      "Checking if a student's GPA is between 3.5 and 4.0",
+      "Checking if a user's password string equals \"admin123\"",
+      "Checking if age >= 18 AND hasLicense == true"
+    ],
+    ans: 0,
+    exp: "A single char operator ('+', '-', '*', '/') with exact fixed choices is the classic textbook use for switch."
+  },
+  {
+    tag: "Question 12 · Tracing Math Inside switch(...)",
+    q: "What does this code print when n = 7?",
+    code: "int n = 7;\nswitch (n % 2) {\n    case 0: cout << \"Even\"; break;\n    case 1: cout << \"Odd\"; break;\n}",
+    opts: ["Even", "Odd", "7", "Error"],
+    ans: 1,
+    exp: "7 % 2 gives remainder 1, so switch(1) jumps straight to case 1: and prints 'Odd'."
+  },
+  {
+    tag: "Question 13 · Is default Mandatory?",
+    q: "What happens in C++ if no case matches and there is NO default: block in the switch?",
+    code: null,
+    opts: [
+      "C++ simply skips the entire switch block and moves to the next line after }",
+      "The program crashes immediately",
+      "C++ runs case 1 automatically",
+      "The code fails to compile"
+    ],
+    ans: 0,
+    exp: "default: is optional. If nothing matches and there is no default:, C++ exits the switch quietly without running any case."
+  },
+  {
+    tag: "Question 14 · Intentional Fall-Through",
+    q: "What does this code print when month = 4?",
+    code: "int month = 4;\nswitch (month) {\n    case 4: case 6: case 9: case 11:\n        cout << \"30 Days\"; break;\n    case 2:\n        cout << \"28 Days\"; break;\n    default:\n        cout << \"31 Days\";\n}",
+    opts: ["30 Days", "28 Days", "31 Days", "Nothing"],
+    ans: 0,
+    exp: "month = 4 matches the first grouped label, runs cout << \"30 Days\";, and exits cleanly at break;."
+  },
+  {
+    tag: "Question 15 · Nested if Inside switch",
+    q: "In a calculator's case '/': block, why do we still need an if (b == 0) check?",
+    code: null,
+    opts: [
+      "Because switch checked the operator '/', not whether the divisor b is zero",
+      "Because switch cannot divide integers",
+      "Because '/' is not a valid char in C++",
+      "We don't need it; switch blocks division by zero automatically"
+    ],
+    ans: 0,
+    exp: "switch only checks op ('/'). Checking if (b == 0) inside case '/': protects your program from crashing on divide-by-zero."
+  }
+];
+
+let qIdx = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+const quizDotsEl = document.getElementById('quizDots');
+const quizTopicTag = document.getElementById('quizTopicTag');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizCode = document.getElementById('quizCode');
+const quizOptions = document.getElementById('quizOptions');
+const quizExplanation = document.getElementById('quizExplanation');
+const quizScorePill = document.getElementById('quizScorePill');
+const quizStatusText = document.getElementById('quizStatusText');
+
+function renderQuiz(){
+  const item = quizData[qIdx];
+  const score = userAnswers.reduce((acc, a, i) => acc + (a === quizData[i].ans ? 1 : 0), 0);
+  quizScorePill.textContent = `Score: ${score} / ${quizData.length}`;
+
+  quizDotsEl.innerHTML = '';
+  quizData.forEach((qd, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-dot' + (i === qIdx ? ' current' : '');
+    if (userAnswers[i] !== null) {
+      b.classList.add(userAnswers[i] === qd.ans ? 'correct' : 'wrong');
+    }
+    b.textContent = i + 1;
+    b.onclick = () => { qIdx = i; renderQuiz(); };
+    quizDotsEl.appendChild(b);
+  });
+
+  quizTopicTag.textContent = `${item.tag}  ·  Question ${qIdx + 1} of ${quizData.length}`;
+  quizQuestion.textContent = item.q;
+  if (item.code) {
+    quizCode.style.display = 'block';
+    quizCode.textContent = item.code;
+  } else {
+    quizCode.style.display = 'none';
+  }
+
+  quizOptions.innerHTML = '';
+  const chosen = userAnswers[qIdx];
+  item.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = String.fromCharCode(65 + idx) + '. ' + optText;
+    if (chosen !== null) {
+      btn.disabled = true;
+      if (idx === item.ans) btn.classList.add('opt-right');
+      else if (idx === chosen) btn.classList.add('opt-wrong');
+    } else {
+      btn.onclick = () => {
+        userAnswers[qIdx] = idx;
+        renderQuiz();
+      };
+    }
+    quizOptions.appendChild(btn);
+  });
+
+  if (chosen !== null) {
+    quizExplanation.classList.add('show');
+    const prefix = chosen === item.ans ? '✓ Correct! ' : '✕ Not quite. ';
+    quizExplanation.innerHTML = `<b>${prefix}</b>${item.exp}`;
+    quizStatusText.textContent = chosen === item.ans ? 'Nice job!' : 'Read the explanation above';
+  } else {
+    quizExplanation.classList.remove('show');
+    quizStatusText.textContent = 'Choose an answer below';
+  }
+}
+
+document.getElementById('qPrevBtn').onclick = () => {
+  qIdx = (qIdx - 1 + quizData.length) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('qNextBtn').onclick = () => {
+  qIdx = (qIdx + 1) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('resetQuizBtn').onclick = () => {
+  userAnswers = new Array(quizData.length).fill(null);
+  qIdx = 0;
+  renderQuiz();
+};
+renderQuiz();
+go(0);
+</script>
+</body>
+</html>
