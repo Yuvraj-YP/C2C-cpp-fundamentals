@@ -1,0 +1,1728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C2C · Unit 03 · Session 11: for Loop Accumulators (Sums, Counts, Min/Max &amp; Digit Math)</title>
+<style>
+:root{
+  --bg:#f8f9fa;
+  --paper:#ffffff;
+  --ink:#0b0f17;
+  --muted:#334155;
+  --border:#0b0f17;
+  --shadow:4px 4px 0 #0b0f17;
+  --shadow-lg:7px 7px 0 #0b0f17;
+  --c-seq:#dbeafe;
+  --c-adp:#fef3c7;
+  --c-asc:#dcfce7;
+  --c-uno:#ede9fe;
+  --c-sky:#e0f2fe;
+  --c-red:#fee2e2;
+  --c-slate:#f1f5f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+.topbar{
+  height:60px;padding:0 18px;background:var(--paper);
+  border-bottom:3px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.brand{font-weight:900;letter-spacing:.06em;font-size:14px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.brand-badge{background:#0b0f17;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px}
+.top-right{display:flex;align-items:center;gap:10px}
+.key-hint{
+  font-size:12px;font-weight:800;color:var(--muted);background:var(--c-slate);
+  border:2px solid var(--border);padding:4px 10px;border-radius:8px
+}
+.page-pill{
+  background:var(--c-adp);border:2.5px solid var(--border);box-shadow:3px 3px 0 var(--border);
+  padding:4px 12px;border-radius:8px;font-weight:800;font-size:13px;white-space:nowrap
+}
+.progress-track{height:6px;background:#e2e8f0;border-bottom:2px solid var(--border)}
+.progress-fill{height:100%;width:0;background:#0b0f17;transition:width .25s ease}
+
+.stage{
+  height:calc(100dvh - 66px);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px 82px;position:relative
+}
+.slide{
+  display:none;width:min(100%,1120px);max-height:100%;overflow-y:auto;
+  background:var(--paper);border:3px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow-lg);padding:clamp(18px,2.6vw,32px);
+  -webkit-overflow-scrolling:touch
+}
+.slide.active{display:block;animation:pop .18s ease}
+@keyframes pop{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.eyebrow{
+  display:inline-block;background:#0b0f17;color:#fff;font-size:11px;
+  font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;margin-bottom:8px
+}
+.h1{font-size:clamp(23px,3.2vw,36px);line-height:1.12;margin:4px 0 8px;font-weight:900;letter-spacing:-.025em}
+.sub{font-size:15px;color:var(--muted);margin:0 0 14px;font-weight:600}
+
+/* Flowchart Taxonomy Styles */
+.flow-wrap{display:flex;flex-direction:column;align-items:center;margin:8px 0 6px}
+.flow-root{
+  background:#0b0f17;color:#fff;border:3px solid var(--border);
+  padding:10px 26px;border-radius:12px;font-weight:900;font-size:16px;
+  letter-spacing:.06em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.flow-stem{width:3px;height:16px;background:var(--border)}
+.flow-bar{width:76%;height:3px;background:var(--border);position:relative}
+.flow-cols{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%
+}
+.flow-col{display:flex;flex-direction:column;align-items:center}
+.flow-drop{width:3px;height:14px;background:var(--border)}
+.pillar-node{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  padding:9px;text-align:center;font-weight:900;font-size:14px;
+  letter-spacing:.04em;text-transform:uppercase;box-shadow:var(--shadow)
+}
+.leaf-box{
+  width:100%;border:3px solid var(--border);border-radius:12px;
+  background:#fff;padding:10px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:8px
+}
+.leaf-item{
+  border:2.5px solid var(--border);border-radius:8px;padding:8px 10px;
+  font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:13px;
+  text-align:center;cursor:pointer;transition:transform .1s
+}
+.leaf-item:hover{transform:translate(-1px,-1px)}
+.leaf-item small{display:block;font-family:system-ui,sans-serif;font-size:11px;font-weight:700;color:var(--muted)}
+
+.bg-seq{background:var(--c-seq)}
+.bg-adp{background:var(--c-adp)}
+.bg-asc{background:var(--c-asc)}
+.bg-uno{background:var(--c-uno)}
+.bg-sky{background:var(--c-sky)}
+.bg-red{background:var(--c-red)}
+.bg-slate{background:var(--c-slate)}
+
+/* Technical Spec Grid */
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.b-card{
+  border:3px solid var(--border);border-radius:14px;padding:15px;
+  box-shadow:var(--shadow);background:var(--paper);min-width:0
+}
+.b-card h3{margin:0 0 8px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.spec-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.spec-table td{padding:7px 8px;border-bottom:2px solid #e2e8f0;vertical-align:top}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table td:first-child{font-weight:900;width:36%;color:var(--ink);white-space:nowrap}
+
+.code{
+  background:#0f172a;color:#f8fafc;border:3px solid var(--border);
+  padding:12px 14px;border-radius:12px;overflow-x:auto;
+  font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:0
+}
+.code .c{color:#94a3b8}.code .k{color:#7dd3fc}.code .s{color:#86efac}.code .n{color:#fde68a}
+
+/* Callout Boxes */
+.pn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pn-box{
+  border:3px solid var(--border);border-radius:12px;padding:11px 14px;
+  box-shadow:3px 3px 0 var(--border)
+}
+.pn-box.yes{background:var(--c-asc)}
+.pn-box.no{background:var(--c-red)}
+.pn-box.info{background:var(--c-seq)}
+.pn-box.warn{background:var(--c-adp)}
+.pn-title{font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.pn-box ul{margin:0;padding-left:18px;font-size:13.5px;font-weight:600}
+.pn-box li{margin-bottom:3px}
+
+/* Tables */
+.tbl-wrap{width:100%;overflow-x:auto;border:3px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin-top:10px}
+table.master{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;background:#fff}
+table.master th,table.master td{border-bottom:2px solid var(--border);border-right:2px solid var(--border);padding:8px 11px;text-align:left}
+table.master th:last-child,table.master td:last-child{border-right:none}
+table.master tr:last-child td{border-bottom:none}
+table.master th{background:#0b0f17;color:#fff;font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+
+/* Buttons */
+.btn{
+  border:2.5px solid var(--border);background:#fff;color:var(--ink);
+  padding:6px 12px;border-radius:8px;font-weight:800;font-size:13px;
+  cursor:pointer;box-shadow:3px 3px 0 var(--border);transition:transform .08s
+}
+.btn:hover{background:var(--c-sky)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
+.btn.active-preset{background:var(--c-adp)}
+
+/* Slide 02 Static Curved Loop Diagram */
+.loop-cycle-box{
+  border:3px solid var(--border);border-radius:14px;background:var(--c-slate);
+  padding:14px;box-shadow:var(--shadow);margin-top:10px
+}
+
+/* Slide 07 Interactive Curved Loop Visualizer */
+.viz-toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:10px;padding:10px 12px;background:var(--c-slate);
+  border:3px solid var(--border);border-radius:12px;box-shadow:var(--shadow)
+}
+.viz-presets,.viz-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.viz-grid{
+  display:grid;grid-template-columns:1.25fr 0.95fr;gap:14px;align-items:stretch
+}
+.viz-canvas-card{
+  border:3px solid var(--border);border-radius:14px;background:#ffffff;
+  padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between
+}
+.viz-side{
+  display:flex;flex-direction:column;gap:10px
+}
+.mem-cards{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px
+}
+.mem-box{
+  border:3px solid var(--border);border-radius:11px;padding:8px 10px;
+  text-align:center;box-shadow:3px 3px 0 var(--border);background:#fff;
+  transition:transform .15s, background .2s
+}
+.mem-box.flash{background:var(--c-adp);transform:scale(1.04)}
+.mem-lbl{font-size:11px;font-weight:900;text-transform:uppercase;color:var(--muted)}
+.mem-val{font:900 22px ui-monospace,Consolas,monospace;margin-top:2px}
+.narrator-box{
+  border:3px solid var(--border);border-radius:12px;padding:11px 13px;
+  background:var(--c-seq);box-shadow:3px 3px 0 var(--border);
+  font-size:14px;font-weight:700;min-height:76px;display:flex;flex-direction:column;justify-content:center
+}
+.narrator-tag{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;color:#1e3a8a}
+.mini-trace-wrap{
+  border:2.5px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;
+  max-height:175px;overflow-y:auto
+}
+.mini-trace{width:100%;border-collapse:collapse;font:700 12px ui-monospace,Consolas,monospace}
+.mini-trace th,.mini-trace td{border-bottom:1.5px solid #cbd5e1;padding:5px 8px;text-align:center}
+.mini-trace th{background:#0b0f17;color:#fff;font-family:system-ui,sans-serif;font-size:11px;text-transform:uppercase;position:sticky;top:0}
+.mini-trace tr.hi{background:var(--c-asc)}
+.mini-trace tr.end{background:var(--c-red)}
+
+/* SVG Arrow Animation */
+@keyframes dashFlow {
+  to { stroke-dashoffset: -24; }
+}
+.arrow-active {
+  stroke: #dc2626 !important;
+  stroke-width: 4.5 !important;
+  stroke-dasharray: 8 4;
+  animation: dashFlow 0.55s linear infinite;
+}
+.node-rect { transition: fill .2s, stroke-width .2s; }
+
+/* Interactive Quiz Styles */
+.quiz-header{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  margin-bottom:10px
+}
+.quiz-dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.q-dot{
+  width:30px;height:30px;border-radius:8px;border:2.5px solid var(--border);
+  background:#fff;font-weight:900;font-size:12px;cursor:pointer;box-shadow:2px 2px 0 var(--border)
+}
+.q-dot.current{outline:3px solid #2563eb;outline-offset:1px}
+.q-dot.correct{background:var(--c-asc)}
+.q-dot.wrong{background:var(--c-red)}
+.quiz-card{
+  border:3px solid var(--border);border-radius:14px;padding:18px;
+  background:var(--c-slate);box-shadow:var(--shadow)
+}
+.quiz-q{font-size:17px;font-weight:900;margin:0 0 12px;line-height:1.35}
+.quiz-code{
+  background:#0f172a;color:#f8fafc;border:2.5px solid var(--border);
+  padding:10px 12px;border-radius:10px;font:13px/1.45 ui-monospace,Consolas,monospace;
+  white-space:pre;margin:0 0 12px;overflow-x:auto
+}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{
+  text-align:left;padding:11px 14px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer;
+  box-shadow:3px 3px 0 var(--border);transition:transform .08s
+}
+.opt-btn:hover:not(:disabled){background:var(--c-sky);transform:translate(-1px,-1px)}
+.opt-btn:disabled{cursor:default}
+.opt-btn.opt-right{background:var(--c-asc);font-weight:800}
+.opt-btn.opt-wrong{background:var(--c-red);font-weight:800}
+.quiz-exp{
+  margin-top:12px;padding:10px 13px;border:2.5px solid var(--border);border-radius:10px;
+  background:#fff;font-size:13.5px;font-weight:600;display:none
+}
+.quiz-exp.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+
+/* Jump Toast & Nav */
+.jump-toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#0b0f17;color:#fff;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  padding:8px 18px;border-radius:10px;font-weight:900;font-size:14px;
+  letter-spacing:.05em;z-index:100;display:none
+}
+.jump-toast.show{display:block}
+.nav-btn{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:48px;height:48px;border-radius:12px;border:3px solid var(--border);
+  background:#fff;box-shadow:var(--shadow);font-size:26px;font-weight:900;
+  cursor:pointer;color:var(--ink);display:grid;place-items:center;z-index:20
+}
+.nav-btn:hover{background:var(--c-adp)}
+#prevBtn{left:18px}#nextBtn{right:18px}
+.footer-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-top:14px;padding-top:10px;border-top:2px solid #e2e8f0;
+  font-size:12.5px;font-weight:700;color:var(--muted)
+}
+code.in{background:var(--c-slate);border:1.5px solid var(--border);padding:1px 6px;border-radius:5px;font:12.5px ui-monospace,Consolas,monospace;font-weight:700}
+
+@media(max-width:880px){
+  .flow-bar{display:none}
+  .flow-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid,.quiz-opts,.viz-grid{grid-template-columns:1fr}
+  .key-hint{display:none}
+}
+@media(max-width:680px){
+  .topbar{height:56px;padding:0 12px}
+  .brand{font-size:12px}
+  .stage{height:calc(100dvh - 62px);padding:10px 10px 66px;align-items:stretch}
+  .slide{padding:16px 14px;border-radius:14px}
+  .flow-cols,.pn-grid{grid-template-columns:1fr}
+  .nav-btn{top:auto;bottom:10px;transform:none;width:46px;height:44px;font-size:22px}
+  #prevBtn{left:14px}#nextBtn{right:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-badge">C2C</span> UNIT 03 · SESSION 11 · FOR LOOP ACCUMULATORS</div>
+  <div class="top-right">
+    <span class="key-hint">Keys: 1–9 to jump</span>
+    <div class="page-pill" id="topCounter">01 / 09 · OVERVIEW</div>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+<div class="jump-toast" id="jumpToast">Slide</div>
+
+<main class="stage">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous slide">‹</button>
+  <button class="nav-btn" id="nextBtn" aria-label="Next slide">›</button>
+
+  <!-- SLIDE 01: OVERVIEW & LESSON ROADMAP -->
+  <section class="slide active" data-title="OVERVIEW">
+    <div class="eyebrow">01 · Unit 03 · Session 11 · Topic 3.1</div>
+    <h1 class="h1"><code class="in">for</code> Loop Accumulators: Sums, Counts, Min/Max &amp; Digit Math</h1>
+    <p class="sub">Yesterday you saw basic loop syntax. Today we learn <b>how a loop actually moves round-by-round</b> and how to collect answers inside variables called <b>accumulators</b>.</p>
+
+    <div class="flow-wrap">
+      <div class="flow-root">SESSION 11 · WHAT WE WILL MASTER TODAY</div>
+      <div class="flow-stem"></div>
+      <div class="flow-bar"></div>
+      <div class="flow-cols">
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-seq">1. Loop Movement</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-seq" onclick="go(1)">Why a Loop Repeats<small>Start &rarr; Check &rarr; Body &rarr; Step</small></div>
+            <div class="leaf-item bg-seq" onclick="go(6)">Live Curved-Arrow Sim<small>Watch the loop cycle step-by-step</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-asc">2. Sums &amp; Counts</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-asc" onclick="go(2)">Running Sum &amp; Product<small>sum = 0 vs prod = 1</small></div>
+            <div class="leaf-item bg-asc" onclick="go(3)">Conditional Counting<small>count++ when if(...) is true</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-adp">3. Min/Max &amp; Digits</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-adp" onclick="go(4)">Min &amp; Max Trackers<small>Tracking bestMax &amp; bestMin</small></div>
+            <div class="leaf-item bg-adp" onclick="go(5)">Digit Math (% 10, / 10)<small>Peel &amp; sum digits of any number</small></div>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <div class="flow-drop"></div>
+          <div class="pillar-node bg-uno">4. Drills &amp; Quiz</div>
+          <div class="flow-drop"></div>
+          <div class="leaf-box">
+            <div class="leaf-item bg-sky" onclick="go(7)">Today's 4 Coding Drills<small>Blank-screen practice + edge cases</small></div>
+            <div class="leaf-item bg-uno" onclick="go(8)">15-Question Quiz<small>Easy self-check with explanations</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ What Is an "Accumulator"?</div>
+        <ul>
+          <li>An <b>accumulator</b> is simply a variable created <b>before</b> the loop (like <code class="in">int sum = 0;</code> or <code class="in">int count = 0;</code>) that remembers and updates our answer after every round.</li>
+        </ul>
+      </div>
+      <div class="pn-box info">
+        <div class="pn-title">→ How Today Prepares Us for Session 12</div>
+        <ul>
+          <li>Once you see how variables update inside a loop today, tomorrow's <code class="in">while</code> loops (reversing numbers, palindromes, GCD) will feel completely natural!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Click any box above or press keys 1–9 · Slide 07 has our Interactive Curved-Arrow Loop Visualizer</span>
+      <span>Slide 01 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: HOW A LOOP ACTUALLY MOVES -->
+  <section class="slide" data-title="HOW A LOOP MOVES">
+    <div class="eyebrow">02 · Visual Mental Model</div>
+    <h1 class="h1">How a Loop Actually Moves: The 4-Step Engine</h1>
+    <p class="sub">A loop is not magic—C++ follows <b>4 strict steps</b> in a circle. The curved arrow at the bottom sends C++ back to check the condition again and again until it becomes <b>false</b>.</p>
+
+    <div class="loop-cycle-box">
+      <svg viewBox="0 0 980 215" style="width:100%;height:auto;display:block" aria-label="Diagram of how a for loop moves in a cycle">
+        <defs>
+          <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b0f17"/>
+          </marker>
+          <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+          </marker>
+        </defs>
+
+        <!-- Step 1: Start -->
+        <rect x="16" y="26" width="185" height="76" rx="12" fill="#dbeafe" stroke="#0b0f17" stroke-width="3"/>
+        <text x="108" y="52" text-anchor="middle" font-weight="900" font-size="13" fill="#0b0f17">1. START (ONCE)</text>
+        <text x="108" y="75" text-anchor="middle" font-family="monospace" font-weight="900" font-size="15" fill="#1e3a8a">int i = 1;</text>
+        <text x="108" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Runs 1 time at start</text>
+
+        <!-- Arrow 1 -> 2 -->
+        <line x1="201" y1="64" x2="245" y2="64" stroke="#0b0f17" stroke-width="3" marker-end="url(#arrDark)"/>
+
+        <!-- Step 2: Check -->
+        <rect x="252" y="26" width="205" height="76" rx="12" fill="#fef3c7" stroke="#0b0f17" stroke-width="3"/>
+        <text x="354" y="52" text-anchor="middle" font-weight="900" font-size="13" fill="#0b0f17">2. CHECK RULE</text>
+        <text x="354" y="75" text-anchor="middle" font-family="monospace" font-weight="900" font-size="15" fill="#92400e">i &lt;= 3 ?</text>
+        <text x="354" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">True = Enter · False = Exit</text>
+
+        <!-- Arrow 2 -> 3 (TRUE) -->
+        <line x1="457" y1="64" x2="508" y2="64" stroke="#0b0f17" stroke-width="3" marker-end="url(#arrDark)"/>
+        <text x="482" y="55" text-anchor="middle" font-weight="900" font-size="11" fill="#15803d">TRUE</text>
+
+        <!-- Step 3: Body -->
+        <rect x="515" y="26" width="215" height="76" rx="12" fill="#dcfce7" stroke="#0b0f17" stroke-width="3"/>
+        <text x="622" y="52" text-anchor="middle" font-weight="900" font-size="13" fill="#0b0f17">3. RUN BODY</text>
+        <text x="622" y="75" text-anchor="middle" font-family="monospace" font-weight="900" font-size="15" fill="#14532d">sum += i;</text>
+        <text x="622" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Updates accumulator</text>
+
+        <!-- Arrow 3 -> 4 -->
+        <line x1="730" y1="64" x2="774" y2="64" stroke="#0b0f17" stroke-width="3" marker-end="url(#arrDark)"/>
+
+        <!-- Step 4: Step Update -->
+        <rect x="781" y="26" width="183" height="76" rx="12" fill="#ede9fe" stroke="#0b0f17" stroke-width="3"/>
+        <text x="872" y="52" text-anchor="middle" font-weight="900" font-size="13" fill="#0b0f17">4. STEP UPDATE</text>
+        <text x="872" y="75" text-anchor="middle" font-family="monospace" font-weight="900" font-size="15" fill="#4c1d95">i++;</text>
+        <text x="872" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Moves i closer to end</text>
+
+        <!-- CURVED LOOP-BACK ARROW (Step 4 -> Step 2) -->
+        <path d="M 872 102 C 872 182, 375 182, 375 110" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="7 4" marker-end="url(#arrRed)"/>
+        <rect x="520" y="144" width="250" height="28" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="645" y="162" text-anchor="middle" font-weight="900" font-size="12" fill="#991b1b">CURVED LOOP-BACK: Repeat Check!</text>
+
+        <!-- EXIT PATH (FALSE from Step 2) -->
+        <path d="M 325 102 L 325 178 L 210 178" fill="none" stroke="#0b0f17" stroke-width="3" marker-end="url(#arrDark)"/>
+        <rect x="30" y="158" width="175" height="38" rx="9" fill="#fee2e2" stroke="#0b0f17" stroke-width="2.5"/>
+        <text x="117" y="182" text-anchor="middle" font-weight="900" font-size="12.5" fill="#991b1b">FALSE &rarr; LOOP STOPS!</text>
+      </svg>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Why Does the Loop Keep Moving?</div>
+        <ul>
+          <li>Because Step 4 (<code class="in">i++</code>) changes <code class="in">i</code> after every round, and the <b>curved arrow</b> jumps back to Step 2 (<code class="in">i &lt;= 3</code>) to test the new value of <code class="in">i</code>.</li>
+        </ul>
+      </div>
+      <div class="pn-box warn">
+        <div class="pn-title">! When Does the Loop Finally Stop?</div>
+        <ul>
+          <li>Notice Step 1 (<code class="in">int i = 1</code>) <b>never</b> runs again! When <code class="in">i</code> becomes <code class="in">4</code>, <code class="in">4 &lt;= 3</code> is <b>FALSE</b>, so C++ takes the exit arrow and moves past <code class="in">}</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Accumulator Pattern #1 — Running Sums &amp; Products (Slide 03)</span>
+      <span>Slide 02 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: ACCUMULATOR #1 — RUNNING SUMS & PRODUCTS -->
+  <section class="slide" data-title="SUMS & PRODUCTS">
+    <div class="eyebrow">03 · Accumulator Pattern 1</div>
+    <h1 class="h1">Running Sums &amp; Products: Collecting Totals Round-by-Round</h1>
+    <p class="sub">Think of an accumulator like a <b>piggy bank</b> sitting outside the loop. Each round drops one new value inside so nothing gets forgotten when <code class="in">i</code> changes.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-asc">
+        <h3>Running Sum (<code class="in">sum = 0</code>)</h3>
+        <div class="code"><span class="k">int</span> n = 4;
+<span class="k">int</span> sum = 0;            <span class="c">// Start empty (0) for addition</span>
+
+<span class="k">for</span> (<span class="k">int</span> i = 1; i &lt;= n; i++) {
+    sum = sum + i;      <span class="c">// Same as: sum += i;</span>
+}
+
+cout &lt;&lt; sum;            <span class="c">// 0+1+2+3+4 = 10</span></div>
+        <p style="font-size:13px;font-weight:700;margin:10px 0 0;color:var(--muted)">
+          Memory trace: <code class="in">0</code> &rarr; <code class="in">1</code> &rarr; <code class="in">3</code> &rarr; <code class="in">6</code> &rarr; <code class="in">10</code>
+        </p>
+      </div>
+
+      <div class="b-card bg-seq">
+        <h3>Running Product / Factorial (<code class="in">prod = 1</code>)</h3>
+        <div class="code"><span class="k">int</span> n = 4;
+<span class="k">long long</span> prod = 1;     <span class="c">// Start at 1 for multiplication!</span>
+
+<span class="k">for</span> (<span class="k">int</span> i = 1; i &lt;= n; i++) {
+    prod = prod * i;    <span class="c">// Same as: prod *= i;</span>
+}
+
+cout &lt;&lt; prod;           <span class="c">// 1*1*2*3*4 = 24</span></div>
+        <p style="font-size:13px;font-weight:700;margin:10px 0 0;color:var(--muted)">
+          Memory trace: <code class="in">1</code> &rarr; <code class="in">1</code> &rarr; <code class="in">2</code> &rarr; <code class="in">6</code> &rarr; <code class="in">24</code>
+        </p>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box no">
+        <div class="pn-title">✕ Trap 1: Starting <code class="in">prod = 0</code> or Uninitialized <code class="in">sum</code></div>
+        <ul>
+          <li>If <code class="in">prod = 0</code>, then <code class="in">0 * i</code> stays <code class="in">0</code> forever! Always start sums at <b>0</b> and products at <b>1</b>.</li>
+          <li>If you write <code class="in">int sum;</code> without <code class="in">= 0</code>, C++ adds to random garbage memory!</li>
+        </ul>
+      </div>
+      <div class="pn-box no">
+        <div class="pn-title">✕ Trap 2: Declaring <code class="in">sum = 0</code> Inside <code class="in">{ }</code></div>
+        <ul>
+          <li>If <code class="in">int sum = 0;</code> is written <b>inside</b> the loop body, it resets back to <code class="in">0</code> every single round! Always declare accumulators <b>above</b> the loop.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Accumulator Pattern #2 — Conditional Counting (Slide 04)</span>
+      <span>Slide 03 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: ACCUMULATOR #2 — CONDITIONAL COUNTING -->
+  <section class="slide" data-title="CONDITIONAL COUNTING">
+    <div class="eyebrow">04 · Accumulator Pattern 2</div>
+    <h1 class="h1">Conditional Counting: Using <code class="in">if</code> + <code class="in">count++</code> Inside a Loop</h1>
+    <p class="sub">Sometimes we do not want to add every number—we only want to <b>tally how many items pass a test</b> (even numbers, multiples of 3, or passing marks).</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-slate">
+        <h3>Example A: Count Even Numbers from 1 to 6</h3>
+        <div class="code"><span class="k">int</span> evenCount = 0;          <span class="c">// Tally starts at 0</span>
+
+<span class="k">for</span> (<span class="k">int</span> i = 1; i &lt;= 6; i++) {
+    <span class="k">if</span> (i % 2 == 0) {       <span class="c">// Is i divisible by 2?</span>
+        evenCount++;        <span class="c">// Yes! Add 1 to tally</span>
+    }
+}
+
+cout &lt;&lt; evenCount;          <span class="c">// Prints 3 (for 2, 4, 6)</span></div>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Example B: Count Passing Scores Out of N Inputs</h3>
+        <div class="code"><span class="k">int</span> n = 5, passCount = 0, score;
+
+<span class="k">for</span> (<span class="k">int</span> i = 1; i &lt;= n; i++) {
+    cin &gt;&gt; score;           <span class="c">// Read one score per round</span>
+    <span class="k">if</span> (score &gt;= 40) {
+        passCount++;        <span class="c">// Tally only passing scores</span>
+    }
+}
+cout &lt;&lt; passCount;</div>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Difference Between <code class="in">count++</code> and <code class="in">sum += i</code></div>
+        <ul>
+          <li><code class="in">count++</code> adds <b>1</b> each time the condition is true ("How many?").</li>
+          <li><code class="in">sum += i</code> adds the <b>actual number</b> <code class="in">i</code> ("What is the total?").</li>
+        </ul>
+      </div>
+      <div class="pn-box info">
+        <div class="pn-title">→ Bonus: Counting Divisors (Prime Check Preview!)</div>
+        <ul>
+          <li>Loop <code class="in">i</code> from <code class="in">1 to N</code> and run <code class="in">if (N % i == 0) divCount++;</code>. If <code class="in">divCount == 2</code>, then <code class="in">N</code> is a prime number!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Accumulator Pattern #3 — Tracking Minimum &amp; Maximum Values (Slide 05)</span>
+      <span>Slide 04 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: ACCUMULATOR #3 — MIN & MAX TRACKING -->
+  <section class="slide" data-title="MIN & MAX TRACKERS">
+    <div class="eyebrow">05 · Accumulator Pattern 3</div>
+    <h1 class="h1">Min &amp; Max Tracking: Remembering the Champion So Far</h1>
+    <p class="sub">Imagine looking at numbers one by one: <code class="in">14, 29, 8, 35, 19</code>. You keep a sticky note called <code class="in">bestMax</code> and replace it whenever a bigger number arrives.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-adp">
+        <h3>Safest Way to Track Max &amp; Min</h3>
+        <div class="code"><span class="k">int</span> n, x;
+cin &gt;&gt; n;
+cin &gt;&gt; x;                   <span class="c">// Read 1st number FIRST</span>
+<span class="k">int</span> bestMax = x;            <span class="c">// 1st number is initial champ!</span>
+<span class="k">int</span> bestMin = x;
+
+<span class="k">for</span> (<span class="k">int</span> i = 2; i &lt;= n; i++) {
+    cin &gt;&gt; x;
+    <span class="k">if</span> (x &gt; bestMax) bestMax = x;
+    <span class="k">if</span> (x &lt; bestMin) bestMin = x;
+}</div>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Step-by-Step Trace on <code class="in">14, 29, 8, 35</code></h3>
+        <table class="spec-table">
+          <tr><td><b>Start (1st)</b></td><td><code class="in">x = 14</code> &rarr; <code class="in">bestMax = 14</code>, <code class="in">bestMin = 14</code></td></tr>
+          <tr><td><b>Round i=2</b></td><td><code class="in">x = 29</code> &rarr; <code class="in">29 &gt; 14</code>! <code class="in">bestMax</code> becomes <b>29</b></td></tr>
+          <tr><td><b>Round i=3</b></td><td><code class="in">x = 8</code> &rarr; <code class="in">8 &lt; 14</code>! <code class="in">bestMin</code> becomes <b>8</b></td></tr>
+          <tr><td><b>Round i=4</b></td><td><code class="in">x = 35</code> &rarr; <code class="in">35 &gt; 29</code>! <code class="in">bestMax</code> becomes <b>35</b></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box no">
+        <div class="pn-title">✕ Classic Trap: Initializing <code class="in">bestMax = 0</code></div>
+        <ul>
+          <li>If all inputs are negative (like <code class="in">-10, -5, -20</code>) and you started at <code class="in">bestMax = 0</code>, your program will wrongly claim <code class="in">0</code> is the maximum! Starting with the <b>first input</b> fixes this completely.</li>
+        </ul>
+      </div>
+      <div class="pn-box yes">
+        <div class="pn-title">✓ Alternative with <code class="in">&lt;climits&gt;</code></div>
+        <ul>
+          <li>If you loop from <code class="in">i = 1 to n</code>, include <code class="in">&lt;climits&gt;</code> and start with <code class="in">bestMax = INT_MIN;</code> and <code class="in">bestMin = INT_MAX;</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Digit Math in a Loop — Peeling Digits with % 10 and / 10 (Slide 06)</span>
+      <span>Slide 05 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: DIGIT MATH IN A LOOP -->
+  <section class="slide" data-title="DIGIT MATH">
+    <div class="eyebrow">06 · Accumulator Pattern 4</div>
+    <h1 class="h1">Digit Math in a Loop: <code class="in">% 10</code> and <code class="in">/ 10</code></h1>
+    <p class="sub">Every positive integer can be broken apart from right to left using two simple base-10 operators inside a loop.</p>
+
+    <div class="spec-grid">
+      <div class="b-card bg-sky">
+        <h3>Two Operators That Peel Any Number</h3>
+        <table class="spec-table">
+          <tr><td><code class="in">n % 10</code></td><td><b>Get Last Digit:</b> Remainder after dividing by 10.<br><code class="in">482 % 10</code> gives <b>2</b>.</td></tr>
+          <tr><td><code class="in">n / 10</code></td><td><b>Drop Last Digit:</b> Integer division chops off rightmost digit.<br><code class="in">482 / 10</code> gives <b>48</b>.</td></tr>
+          <tr><td><b>Stop Rule</b></td><td>Keep looping as long as <code class="in">n &gt; 0</code>!</td></tr>
+        </table>
+      </div>
+
+      <div class="b-card bg-slate">
+        <h3>Summing All Digits of <code class="in">482</code></h3>
+        <div class="code"><span class="k">int</span> n = 482;
+<span class="k">int</span> digitSum = 0;
+
+<span class="k">for</span> ( ; n &gt; 0; n = n / 10) {
+    <span class="k">int</span> last = n % 10;      <span class="c">// Peel rightmost digit</span>
+    digitSum += last;       <span class="c">// Add it to accumulator</span>
+}
+
+cout &lt;&lt; digitSum;           <span class="c">// 2 + 8 + 4 = 14</span></div>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>Round</th>
+            <th>Current <code style="color:#7dd3fc">n</code></th>
+            <th>Condition (<code style="color:#7dd3fc">n &gt; 0</code>)</th>
+            <th>Extracted <code style="color:#fde68a">last = n % 10</code></th>
+            <th>Updated <code style="color:#86efac">digitSum</code></th>
+            <th>Step (<code style="color:#c4b5fd">n = n / 10</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Round 1</b></td><td>482</td><td>482 &gt; 0 (True)</td><td>2</td><td>0 + 2 = <b>2</b></td><td>482 / 10 = <b>48</b></td></tr>
+          <tr><td><b>Round 2</b></td><td>48</td><td>48 &gt; 0 (True)</td><td>8</td><td>2 + 8 = <b>10</b></td><td>48 / 10 = <b>4</b></td></tr>
+          <tr><td><b>Round 3</b></td><td>4</td><td>4 &gt; 0 (True)</td><td>4</td><td>10 + 4 = <b>14</b></td><td>4 / 10 = <b>0</b></td></tr>
+          <tr style="background:var(--c-red)"><td><b>Stop</b></td><td>0</td><td>0 &gt; 0 (False)</td><td>—</td><td>Final Answer: <b>14</b></td><td>Loop ends!</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: Interactive Curved-Arrow Loop &amp; Accumulator Visualizer (Slide 07)</span>
+      <span>Slide 06 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: INTERACTIVE CURVED-ARROW LOOP & ACCUMULATOR VISUALIZER -->
+  <section class="slide" data-title="INTERACTIVE LOOP LAB">
+    <div class="eyebrow" style="margin-bottom:4px">07 · Live Interactive Loop Demonstrator</div>
+    <h1 class="h1" style="margin:0 0 6px;font-size:clamp(21px,2.7vw,30px)">Watch How a Loop Moves &amp; Updates Accumulators</h1>
+
+    <div class="viz-toolbar">
+      <div class="viz-presets">
+        <span style="font-size:12px;font-weight:900;text-transform:uppercase">Mode:</span>
+        <button class="btn active-preset" data-mode="sum" onclick="setVizMode('sum')">1. Sum 1..5</button>
+        <button class="btn" data-mode="even" onclick="setVizMode('even')">2. Count Evens 1..6</button>
+        <button class="btn" data-mode="max" onclick="setVizMode('max')">3. Find Max</button>
+        <button class="btn" data-mode="digits" onclick="setVizMode('digits')">4. Digit Sum (482)</button>
+      </div>
+      <div class="viz-actions">
+        <button class="btn" style="background:var(--c-asc)" id="vizStepBtn" onclick="stepViz()">Step Forward &rarr;</button>
+        <button class="btn" style="background:var(--c-adp)" id="vizPlayBtn" onclick="togglePlayViz()">&#9654; Auto-Play</button>
+        <button class="btn" onclick="resetViz()">Reset</button>
+      </div>
+    </div>
+
+    <div class="viz-grid">
+      <!-- Left: Curved Arrow Flowchart + Code -->
+      <div class="viz-canvas-card">
+        <svg viewBox="0 0 600 265" style="width:100%;height:auto;display:block">
+          <defs>
+            <marker id="vArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b0f17"/>
+            </marker>
+            <marker id="vArrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+            </marker>
+          </defs>
+
+          <!-- Node 1: Init -->
+          <rect id="vNodeInit" class="node-rect" x="14" y="14" width="160" height="68" rx="11" fill="#f1f5f9" stroke="#0b0f17" stroke-width="3"/>
+          <text x="94" y="34" text-anchor="middle" font-weight="900" font-size="11" fill="#0b0f17">1. START (ONCE)</text>
+          <text id="vTxtInit" x="94" y="55" text-anchor="middle" font-family="monospace" font-weight="900" font-size="13" fill="#0b0f17">int i=1, sum=0;</text>
+          <text x="94" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Setup before loop</text>
+
+          <!-- Arrow Init -> Check -->
+          <line id="vEdgeInitCheck" x1="174" y1="48" x2="212" y2="48" stroke="#0b0f17" stroke-width="2.5" marker-end="url(#vArr)"/>
+
+          <!-- Node 2: Check -->
+          <rect id="vNodeCheck" class="node-rect" x="218" y="14" width="165" height="68" rx="11" fill="#f1f5f9" stroke="#0b0f17" stroke-width="3"/>
+          <text x="300" y="34" text-anchor="middle" font-weight="900" font-size="11" fill="#0b0f17">2. CHECK CONDITION</text>
+          <text id="vTxtCheck" x="300" y="55" text-anchor="middle" font-family="monospace" font-weight="900" font-size="14" fill="#0b0f17">i &lt;= 5 ?</text>
+          <text id="vTxtCheckSub" x="300" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">Waiting...</text>
+
+          <!-- Arrow Check -> Body -->
+          <line id="vEdgeCheckBody" x1="383" y1="48" x2="420" y2="48" stroke="#0b0f17" stroke-width="2.5" marker-end="url(#vArr)"/>
+          <text x="401" y="40" text-anchor="middle" font-weight="900" font-size="10" fill="#15803d">TRUE</text>
+
+          <!-- Node 3: Body -->
+          <rect id="vNodeBody" class="node-rect" x="426" y="14" width="160" height="68" rx="11" fill="#f1f5f9" stroke="#0b0f17" stroke-width="3"/>
+          <text x="506" y="34" text-anchor="middle" font-weight="900" font-size="11" fill="#0b0f17">3. BODY &amp; ACCUM</text>
+          <text id="vTxtBody" x="506" y="55" text-anchor="middle" font-family="monospace" font-weight="900" font-size="13" fill="#0b0f17">sum += i;</text>
+          <text x="506" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Update answer</text>
+
+          <!-- Arrow Body -> Step -->
+          <line id="vEdgeBodyStep" x1="506" y1="82" x2="506" y2="122" stroke="#0b0f17" stroke-width="2.5" marker-end="url(#vArr)"/>
+
+          <!-- Node 4: Step -->
+          <rect id="vNodeStep" class="node-rect" x="426" y="128" width="160" height="64" rx="11" fill="#f1f5f9" stroke="#0b0f17" stroke-width="3"/>
+          <text x="506" y="148" text-anchor="middle" font-weight="900" font-size="11" fill="#0b0f17">4. STEP UPDATE</text>
+          <text id="vTxtStep" x="506" y="168" text-anchor="middle" font-family="monospace" font-weight="900" font-size="14" fill="#0b0f17">i++;</text>
+          <text x="506" y="183" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Advance variable</text>
+
+          <!-- CURVED LOOP-BACK ARROW (Step -> Check) -->
+          <path id="vCurveBack" d="M 426 165 C 330 165, 325 135, 325 90" fill="none" stroke="#94a3b8" stroke-width="3" marker-end="url(#vArrRed)"/>
+          <rect id="vCurveBadge" x="266" y="176" width="165" height="24" rx="7" fill="#fff" stroke="#0b0f17" stroke-width="2"/>
+          <text x="348" y="192" text-anchor="middle" font-weight="900" font-size="10.5" fill="#0b0f17">CURVED LOOP-BACK</text>
+
+          <!-- EXIT ARROW (Check -> Done) -->
+          <path id="vEdgeExit" d="M 265 82 L 265 232 L 195 232" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#vArr)"/>
+          <text x="242" y="148" text-anchor="middle" font-weight="900" font-size="10" fill="#b91c1c">FALSE</text>
+
+          <!-- Node 5: Done -->
+          <rect id="vNodeDone" class="node-rect" x="14" y="206" width="175" height="48" rx="11" fill="#f1f5f9" stroke="#0b0f17" stroke-width="3"/>
+          <text id="vTxtDone" x="101" y="235" text-anchor="middle" font-weight="900" font-size="12.5" fill="#0b0f17">LOOP FINISHED!</text>
+        </svg>
+
+        <pre class="code" id="vizCodeBox" style="font-size:12px;padding:9px 12px;margin-top:6px"></pre>
+      </div>
+
+      <!-- Right: Live Variables + Explanation + Trace History -->
+      <div class="viz-side">
+        <div class="mem-cards">
+          <div class="mem-box" id="memBox1">
+            <div class="mem-lbl" id="memLbl1">i (Counter)</div>
+            <div class="mem-val" id="memVal1">—</div>
+          </div>
+          <div class="mem-box" id="memBox2">
+            <div class="mem-lbl" id="memLbl2">Item / Digit</div>
+            <div class="mem-val" id="memVal2">—</div>
+          </div>
+          <div class="mem-box" id="memBox3">
+            <div class="mem-lbl" id="memLbl3">sum (Accum)</div>
+            <div class="mem-val" id="memVal3">—</div>
+          </div>
+        </div>
+
+        <div class="narrator-box" id="vizNarratorBox">
+          <div class="narrator-tag" id="vizNarratorTag">READY TO START</div>
+          <div id="vizNarratorText">Click <b>Step Forward</b> or <b>Auto-Play</b> to watch the loop move around the curved arrow!</div>
+        </div>
+
+        <div class="mini-trace-wrap">
+          <table class="mini-trace">
+            <thead>
+              <tr>
+                <th>Round</th>
+                <th id="thCol1">i</th>
+                <th>Check</th>
+                <th id="thCol2">Work</th>
+                <th id="thCol3">Accum</th>
+              </tr>
+            </thead>
+            <tbody id="vizTraceBody">
+              <tr><td colspan="5" style="color:#64748b;padding:12px">Steps will appear here as the loop runs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Tip: Switch between all 4 modes at the top to see Sum, Count, Max, and Digit Extraction in action!</span>
+      <span>Slide 07 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 08: TODAY'S 4 CODING DRILLS -->
+  <section class="slide" data-title="4 CODING DRILLS">
+    <div class="eyebrow">08 · Blank-Screen Practice</div>
+    <h1 class="h1">Today's 4 Accumulator Coding Drills</h1>
+    <p class="sub">Write each program on your own without looking at notes, and test the border cases on the right.</p>
+
+    <div class="tbl-wrap">
+      <table class="master">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Problem</th>
+            <th>Accumulator Setup &amp; Loop Logic</th>
+            <th>Edge Cases to Test</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>01</b></td>
+            <td><b>Sum of Multiples of 3 up to <code class="in">N</code></b></td>
+            <td><code class="in">int sum = 0;</code> &rarr; loop <code class="in">1..N</code>, if <code class="in">i % 3 == 0</code> do <code class="in">sum += i;</code></td>
+            <td><code class="in">N = 10</code> (<code class="in">18</code>), <code class="in">N = 2</code> (<code class="in">0</code>)</td>
+          </tr>
+          <tr>
+            <td><b>02</b></td>
+            <td><b>Count Even &amp; Odd Numbers</b></td>
+            <td><code class="in">int evens = 0, odds = 0;</code> &rarr; read <code class="in">N</code> numbers, increment <code class="in">evens++</code> or <code class="in">odds++</code></td>
+            <td>All even, all odd, or <code class="in">0</code> included</td>
+          </tr>
+          <tr>
+            <td><b>03</b></td>
+            <td><b>Maximum of <code class="in">N</code> Numbers</b></td>
+            <td>Read 1st number into <code class="in">bestMax</code>, then loop <code class="in">i = 2..N</code> updating <code class="in">if (x &gt; bestMax)</code></td>
+            <td>All negative numbers: <code class="in">-8, -2, -15</code> &rarr; <code class="in">-2</code></td>
+          </tr>
+          <tr>
+            <td><b>04</b></td>
+            <td><b>Sum of Digits of <code class="in">N</code></b></td>
+            <td><code class="in">int sum = 0;</code> &rarr; loop <code class="in">n &gt; 0</code> with <code class="in">sum += n % 10; n /= 10;</code></td>
+            <td><code class="in">N = 507</code> (<code class="in">12</code>), <code class="in">N = 9</code> (<code class="in">9</code>), <code class="in">N = 0</code> (<code class="in">0</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pn-grid">
+      <div class="pn-box yes">
+        <div class="pn-title">✓ 3-Question Check Before You Run Code</div>
+        <ul>
+          <li><b>1.</b> Did I initialize my accumulator <b>above</b> the loop (<code class="in">0</code> for sum/count, <code class="in">1</code> for product)?</li>
+          <li><b>2.</b> Does my loop variable move closer to the stopping condition every round?</li>
+        </ul>
+      </div>
+      <div class="pn-box info">
+        <div class="pn-title">→ Ready for the Quiz?</div>
+        <ul>
+          <li>Move to <b>Slide 09</b> for a 15-question easy quiz to lock in everything from Session 11!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Next: 15-Question Easy Interactive Quiz (Slide 09)</span>
+      <span>Slide 08 / 09</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 09: 15-QUESTION EASY INTERACTIVE QUIZ -->
+  <section class="slide" data-title="15-QUESTION QUIZ">
+    <div class="quiz-header">
+      <div>
+        <div class="eyebrow" style="margin-bottom:4px">09 · Easy Self-Check Quiz</div>
+        <h1 class="h1" style="margin:0;font-size:clamp(22px,2.8vw,30px)">15-Question Session 11 Quiz</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="page-pill bg-asc" id="quizScorePill">Score: 0 / 15</span>
+        <button class="btn" id="resetQuizBtn">Shuffle &amp; Restart</button>
+      </div>
+    </div>
+
+    <div class="quiz-dots" id="quizDots"></div>
+
+    <div class="quiz-card">
+      <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px" id="quizTopicTag">Question 1 of 15</div>
+      <div class="quiz-q" id="quizQuestion"></div>
+      <pre class="quiz-code" id="quizCode" style="display:none"></pre>
+      <div class="quiz-opts" id="quizOptions"></div>
+      <div class="quiz-exp" id="quizExplanation"></div>
+      <div class="quiz-nav">
+        <button class="btn" id="qPrevBtn">&larr; Previous</button>
+        <span style="font-size:12.5px;font-weight:800;color:var(--muted)" id="quizStatusText">Pick an answer below</span>
+        <button class="btn" id="qNextBtn" style="background:var(--c-adp)">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Click any number box (1–15) above to jump directly to that question</span>
+      <span>Slide 09 / 09</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const bar = document.getElementById('progressBar');
+const topCounter = document.getElementById('topCounter');
+const jumpToast = document.getElementById('jumpToast');
+let cur = 0;
+
+function go(n){
+  cur = ((n % slides.length) + slides.length) % slides.length;
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  slides[cur].scrollTop = 0;
+  bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+  const title = slides[cur].dataset.title || '';
+  topCounter.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + ' · ' + title;
+}
+
+document.getElementById('nextBtn').onclick = () => go(cur + 1);
+document.getElementById('prevBtn').onclick = () => go(cur - 1);
+
+function showToast(msg){
+  jumpToast.textContent = msg;
+  jumpToast.classList.add('show');
+  clearTimeout(jumpToast._hideTimer);
+  jumpToast._hideTimer = setTimeout(() => jumpToast.classList.remove('show'), 1000);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') { go(cur + 1); return; }
+  if (e.key === 'ArrowLeft') { go(cur - 1); return; }
+
+  if (/^[1-9]$/.test(e.key)) {
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= slides.length) {
+      go(num - 1);
+      showToast('Slide ' + String(num).padStart(2, '0') + ' · ' + (slides[num - 1].dataset.title || ''));
+    }
+  }
+});
+
+let sx = 0, sy = 0;
+document.querySelector('.stage').addEventListener('touchstart', e => {
+  sx = e.changedTouches[0].screenX;
+  sy = e.changedTouches[0].screenY;
+}, {passive: true});
+
+document.querySelector('.stage').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - sx;
+  const dy = e.changedTouches[0].screenY - sy;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    go(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive: true});
+
+/* ================= SLIDE 07: INTERACTIVE CURVED-ARROW LOOP VISUALIZER ================= */
+const vizModes = {
+  sum: {
+    initTxt: "int i=1, sum=0;",
+    checkTxt: "i <= 5 ?",
+    bodyTxt: "sum += i;",
+    stepTxt: "i++;",
+    lbl1: "i (Counter)",
+    lbl2: "Adding",
+    lbl3: "sum (Total)",
+    th1: "i",
+    th2: "Action",
+    th3: "sum",
+    code:
+`int sum = 0;
+for (int i = 1; i <= 5; i++) {
+    sum += i;   // Add current i to sum
+}
+cout << sum;    // Final output: 15`,
+    buildSteps() {
+      const steps = [];
+      let i = 1, sum = 0, round = 1;
+      steps.push({
+        stage: 'init',
+        v1: '1', v2: '—', v3: '0',
+        checkSub: 'Ready to check',
+        tag: 'STEP 1 · INITIALIZE (RUNS ONCE)',
+        text: 'We set i = 1 and create our accumulator sum = 0 before the loop begins.'
+      });
+      while (true) {
+        const ok = i <= 5;
+        steps.push({
+          stage: 'check',
+          v1: String(i), v2: ok ? ('+' + i) : '—', v3: String(sum),
+          checkSub: `${i} <= 5 is ${ok ? 'TRUE' : 'FALSE'}`,
+          tag: ok ? `ROUND ${round} · CHECK CONDITION (TRUE)` : 'CHECK CONDITION (FALSE -> STOP)',
+          text: ok
+            ? `Is ${i} <= 5? YES (True)! So we enter the loop body for Round ${round}.`
+            : `Is ${i} <= 5? NO (False)! The condition failed, so the loop stops and exits.`
+        });
+        if (!ok) {
+          steps.push({
+            stage: 'done',
+            v1: String(i), v2: 'Done', v3: String(sum),
+            checkSub: 'Exited loop',
+            tag: 'LOOP COMPLETE!',
+            text: `The loop has finished! Our accumulator holds the final answer: sum = ${sum}.`,
+            trace: { round: 'End', c1: i, chk: `${i}<=5 (False)`, c2: 'Exit loop', c3: sum, isEnd: true }
+          });
+          break;
+        }
+        const prev = sum;
+        sum += i;
+        steps.push({
+          stage: 'body',
+          flash3: true,
+          v1: String(i), v2: '+' + i, v3: String(sum),
+          checkSub: `${i} <= 5 (True)`,
+          tag: `ROUND ${round} · RUN BODY (UPDATE ACCUMULATOR)`,
+          text: `Inside the body: sum = ${prev} + ${i} = ${sum}. Our piggy bank now holds ${sum}!`,
+          trace: { round: '#' + round, c1: i, chk: 'True', c2: `${prev}+${i}`, c3: sum }
+        });
+        i++;
+        steps.push({
+          stage: 'step',
+          flash1: true,
+          v1: String(i), v2: '—', v3: String(sum),
+          checkSub: 'Looping back...',
+          tag: `ROUND ${round} · STEP UPDATE & CURVED LOOP-BACK`,
+          text: `i++ moves i to ${i}. Follow the red curved arrow back to re-check the condition!`
+        });
+        round++;
+      }
+      return steps;
+    }
+  },
+  even: {
+    initTxt: "int i=1, cnt=0;",
+    checkTxt: "i <= 6 ?",
+    bodyTxt: "if(i%2==0) cnt++;",
+    stepTxt: "i++;",
+    lbl1: "i (Number)",
+    lbl2: "i % 2 == 0?",
+    lbl3: "cnt (Evens)",
+    th1: "i",
+    th2: "Even?",
+    th3: "cnt",
+    code:
+`int cnt = 0;
+for (int i = 1; i <= 6; i++) {
+    if (i % 2 == 0) cnt++; // Count only even numbers
+}
+cout << cnt;               // Final output: 3`,
+    buildSteps() {
+      const steps = [];
+      let i = 1, cnt = 0, round = 1;
+      steps.push({
+        stage: 'init',
+        v1: '1', v2: '—', v3: '0',
+        checkSub: 'Ready to check',
+        tag: 'STEP 1 · INITIALIZE (RUNS ONCE)',
+        text: 'We set i = 1 and start our even-number counter cnt = 0.'
+      });
+      while (true) {
+        const ok = i <= 6;
+        steps.push({
+          stage: 'check',
+          v1: String(i), v2: ok ? (i % 2 === 0 ? 'Yes' : 'No') : '—', v3: String(cnt),
+          checkSub: `${i} <= 6 is ${ok ? 'TRUE' : 'FALSE'}`,
+          tag: ok ? `ROUND ${round} · CHECK CONDITION (TRUE)` : 'CHECK CONDITION (FALSE -> STOP)',
+          text: ok
+            ? `Is ${i} <= 6? YES (True)! Let's test if ${i} is even inside the body.`
+            : `Is ${i} <= 6? NO (False)! Loop stops now.`
+        });
+        if (!ok) {
+          steps.push({
+            stage: 'done',
+            v1: String(i), v2: 'Done', v3: String(cnt),
+            checkSub: 'Exited loop',
+            tag: 'LOOP COMPLETE!',
+            text: `Finished checking 1 to 6! Total even numbers counted: cnt = ${cnt}.`,
+            trace: { round: 'End', c1: i, chk: `${i}<=6 (False)`, c2: 'Exit', c3: cnt, isEnd: true }
+          });
+          break;
+        }
+        const isEven = (i % 2 === 0);
+        if (isEven) cnt++;
+        steps.push({
+          stage: 'body',
+          flash3: isEven,
+          v1: String(i), v2: isEven ? 'YES (+1)' : 'NO (+0)', v3: String(cnt),
+          checkSub: `${i} <= 6 (True)`,
+          tag: `ROUND ${round} · CONDITIONAL CHECK`,
+          text: isEven
+            ? `${i} % 2 == 0 is TRUE! cnt increases by 1 to become ${cnt}.`
+            : `${i} % 2 == 0 is FALSE (odd). cnt stays unchanged at ${cnt}.`,
+          trace: { round: '#' + round, c1: i, chk: 'True', c2: isEven ? 'Even (+1)' : 'Odd (skip)', c3: cnt }
+        });
+        i++;
+        steps.push({
+          stage: 'step',
+          flash1: true,
+          v1: String(i), v2: '—', v3: String(cnt),
+          checkSub: 'Looping back...',
+          tag: `ROUND ${round} · STEP UPDATE & CURVED LOOP-BACK`,
+          text: `i++ advances i to ${i}, and the curved arrow loops back to test ${i} <= 6.`
+        });
+        round++;
+      }
+      return steps;
+    }
+  },
+  max: {
+    initTxt: "bestMax = 14;",
+    checkTxt: "idx < 4 ?",
+    bodyTxt: "if(x>max) max=x;",
+    stepTxt: "idx++;",
+    lbl1: "Input x",
+    lbl2: "x > bestMax?",
+    lbl3: "bestMax",
+    th1: "x",
+    th2: "Compare",
+    th3: "bestMax",
+    code:
+`// Sequence: {14, 29, 8, 35}
+int bestMax = 14;          // Start with 1st element
+for (int idx = 1; idx < 4; idx++) {
+    if (arr[idx] > bestMax) bestMax = arr[idx];
+}`,
+    buildSteps() {
+      const arr = [14, 29, 8, 35];
+      const steps = [];
+      let idx = 1, best = arr[0], round = 1;
+      steps.push({
+        stage: 'init',
+        v1: '14', v2: '1st item', v3: '14',
+        checkSub: 'Ready (idx = 1)',
+        tag: 'STEP 1 · INITIALIZE WITH FIRST VALUE',
+        text: 'We take the 1st value (14) as our initial champion: bestMax = 14.'
+      });
+      while (true) {
+        const ok = idx < arr.length;
+        const curVal = ok ? arr[idx] : '—';
+        steps.push({
+          stage: 'check',
+          v1: String(curVal), v2: ok ? `${curVal} > ${best}?` : '—', v3: String(best),
+          checkSub: `idx=${idx} < 4 (${ok ? 'TRUE' : 'FALSE'})`,
+          tag: ok ? `ROUND ${round} · CHECK CONDITION (TRUE)` : 'CHECK CONDITION (FALSE -> STOP)',
+          text: ok
+            ? `idx is ${idx} (< 4 is True). Next number in line is ${curVal}.`
+            : `idx reached 4 (4 < 4 is False). No numbers left, so the loop ends!`
+        });
+        if (!ok) {
+          steps.push({
+            stage: 'done',
+            v1: '—', v2: 'Done', v3: String(best),
+            checkSub: 'Exited loop',
+            tag: 'LOOP COMPLETE!',
+            text: `All numbers checked! The largest value found is bestMax = ${best}.`,
+            trace: { round: 'End', c1: '—', chk: 'idx<4 (False)', c2: 'Exit', c3: best, isEnd: true }
+          });
+          break;
+        }
+        const x = arr[idx];
+        const beat = x > best;
+        if (beat) best = x;
+        steps.push({
+          stage: 'body',
+          flash3: beat,
+          v1: String(x), v2: beat ? 'YES (New!)' : 'NO (Keep)', v3: String(best),
+          checkSub: `idx=${idx} < 4 (True)`,
+          tag: `ROUND ${round} · COMPARE WITH CHAMPION`,
+          text: beat
+            ? `${x} > ${best === x ? 'previous max' : best} is TRUE! New champion: bestMax = ${best}.`
+            : `${x} > ${best} is FALSE. Champion stays bestMax = ${best}.`,
+          trace: { round: '#' + round, c1: x, chk: 'True', c2: beat ? 'New Max!' : 'Keep old', c3: best }
+        });
+        idx++;
+        steps.push({
+          stage: 'step',
+          flash1: true,
+          v1: idx < arr.length ? String(arr[idx]) : '—', v2: '—', v3: String(best),
+          checkSub: 'Looping back...',
+          tag: `ROUND ${round} · STEP UPDATE & CURVED LOOP-BACK`,
+          text: `idx++ moves to index ${idx}, and the curved arrow loops back to check if more items remain.`
+        });
+        round++;
+      }
+      return steps;
+    }
+  },
+  digits: {
+    initTxt: "n=482, sum=0;",
+    checkTxt: "n > 0 ?",
+    bodyTxt: "sum += n % 10;",
+    stepTxt: "n = n / 10;",
+    lbl1: "Current n",
+    lbl2: "n % 10 (Digit)",
+    lbl3: "digitSum",
+    th1: "n",
+    th2: "n % 10",
+    th3: "sum",
+    code:
+`int sum = 0;
+for (int n = 482; n > 0; n = n / 10) {
+    sum += n % 10;   // Peel last digit & add
+}
+cout << sum;         // Final output: 14`,
+    buildSteps() {
+      const steps = [];
+      let n = 482, sum = 0, round = 1;
+      steps.push({
+        stage: 'init',
+        v1: '482', v2: '—', v3: '0',
+        checkSub: 'Ready to check',
+        tag: 'STEP 1 · INITIALIZE (RUNS ONCE)',
+        text: 'We start with n = 482 and digitSum = 0.'
+      });
+      while (true) {
+        const ok = n > 0;
+        const d = ok ? (n % 10) : '—';
+        steps.push({
+          stage: 'check',
+          v1: String(n), v2: String(d), v3: String(sum),
+          checkSub: `${n} > 0 is ${ok ? 'TRUE' : 'FALSE'}`,
+          tag: ok ? `ROUND ${round} · CHECK CONDITION (TRUE)` : 'CHECK CONDITION (FALSE -> STOP)',
+          text: ok
+            ? `Is ${n} > 0? YES (True)! Digits still remain to peel.`
+            : `Is 0 > 0? NO (False)! All digits have been peeled, so the loop stops.`
+        });
+        if (!ok) {
+          steps.push({
+            stage: 'done',
+            v1: '0', v2: 'Done', v3: String(sum),
+            checkSub: 'Exited loop',
+            tag: 'LOOP COMPLETE!',
+            text: `Done! The sum of all digits in 482 is digitSum = ${sum}.`,
+            trace: { round: 'End', c1: 0, chk: '0>0 (False)', c2: 'Exit', c3: sum, isEnd: true }
+          });
+          break;
+        }
+        const prev = sum;
+        sum += d;
+        steps.push({
+          stage: 'body',
+          flash2: true,
+          flash3: true,
+          v1: String(n), v2: String(d), v3: String(sum),
+          checkSub: `${n} > 0 (True)`,
+          tag: `ROUND ${round} · EXTRACT LAST DIGIT (% 10)`,
+          text: `${n} % 10 peels off ${d}. Adding it gives digitSum = ${prev} + ${d} = ${sum}.`,
+          trace: { round: '#' + round, c1: n, chk: 'True', c2: `${n}%10 = ${d}`, c3: sum }
+        });
+        const oldN = n;
+        n = Math.floor(n / 10);
+        steps.push({
+          stage: 'step',
+          flash1: true,
+          v1: String(n), v2: '—', v3: String(sum),
+          checkSub: 'Looping back...',
+          tag: `ROUND ${round} · DROP LAST DIGIT (/ 10) & LOOP BACK`,
+          text: `${oldN} / 10 drops the last digit, shrinking n to ${n}. The curved arrow loops back to check ${n} > 0!`
+        });
+        round++;
+      }
+      return steps;
+    }
+  }
+};
+
+let currentVizMode = 'sum';
+let vizSteps = [];
+let vizPtr = -1;
+let vizTimer = null;
+
+function stopPlayViz(){
+  if (vizTimer) {
+    clearInterval(vizTimer);
+    vizTimer = null;
+  }
+  document.getElementById('vizPlayBtn').innerHTML = '&#9654; Auto-Play';
+}
+
+function togglePlayViz(){
+  if (vizTimer) {
+    stopPlayViz();
+    return;
+  }
+  if (vizPtr >= vizSteps.length - 1) {
+    resetViz();
+  }
+  document.getElementById('vizPlayBtn').innerHTML = '&#10074;&#10074; Pause';
+  stepViz();
+  vizTimer = setInterval(() => {
+    if (vizPtr >= vizSteps.length - 1) {
+      stopPlayViz();
+    } else {
+      stepViz();
+    }
+  }, 1350);
+}
+
+function setVizMode(mode){
+  currentVizMode = mode;
+  document.querySelectorAll('.viz-presets .btn').forEach(b => {
+    b.classList.toggle('active-preset', b.dataset.mode === mode);
+  });
+  resetViz();
+}
+
+function clearSvgHighlights(){
+  ['vNodeInit','vNodeCheck','vNodeBody','vNodeStep','vNodeDone'].forEach(id => {
+    const el = document.getElementById(id);
+    el.setAttribute('fill', '#f1f5f9');
+    el.setAttribute('stroke-width', '3');
+  });
+  const curve = document.getElementById('vCurveBack');
+  curve.classList.remove('arrow-active');
+  curve.setAttribute('stroke', '#94a3b8');
+  curve.setAttribute('stroke-width', '3');
+  document.getElementById('vCurveBadge').setAttribute('fill', '#ffffff');
+
+  const exitEdge = document.getElementById('vEdgeExit');
+  exitEdge.setAttribute('stroke', '#94a3b8');
+  exitEdge.setAttribute('stroke-width', '2.5');
+}
+
+function resetViz(){
+  stopPlayViz();
+  const cfg = vizModes[currentVizMode];
+  vizSteps = cfg.buildSteps();
+  vizPtr = -1;
+
+  document.getElementById('vTxtInit').textContent = cfg.initTxt;
+  document.getElementById('vTxtCheck').textContent = cfg.checkTxt;
+  document.getElementById('vTxtBody').textContent = cfg.bodyTxt;
+  document.getElementById('vTxtStep').textContent = cfg.stepTxt;
+  document.getElementById('vTxtCheckSub').textContent = 'Waiting...';
+
+  document.getElementById('memLbl1').textContent = cfg.lbl1;
+  document.getElementById('memLbl2').textContent = cfg.lbl2;
+  document.getElementById('memLbl3').textContent = cfg.lbl3;
+  document.getElementById('memVal1').textContent = '—';
+  document.getElementById('memVal2').textContent = '—';
+  document.getElementById('memVal3').textContent = '—';
+
+  document.getElementById('thCol1').textContent = cfg.th1;
+  document.getElementById('thCol2').textContent = cfg.th2;
+  document.getElementById('thCol3').textContent = cfg.th3;
+  document.getElementById('vizCodeBox').textContent = cfg.code;
+
+  document.getElementById('vizNarratorTag').textContent = 'READY TO START';
+  document.getElementById('vizNarratorText').innerHTML = 'Click <b>Step Forward</b> or <b>Auto-Play</b> to watch the loop move around the curved arrow!';
+  document.getElementById('vizTraceBody').innerHTML = '<tr><td colspan="5" style="color:#64748b;padding:12px">Steps will appear here as the loop runs...</td></tr>';
+
+  clearSvgHighlights();
+}
+
+function stepViz(){
+  if (vizPtr >= vizSteps.length - 1) return;
+  vizPtr++;
+  const st = vizSteps[vizPtr];
+
+  clearSvgHighlights();
+
+  if (st.stage === 'init') {
+    document.getElementById('vNodeInit').setAttribute('fill', '#dbeafe');
+    document.getElementById('vNodeInit').setAttribute('stroke-width', '4.5');
+  } else if (st.stage === 'check') {
+    document.getElementById('vNodeCheck').setAttribute('fill', '#fef3c7');
+    document.getElementById('vNodeCheck').setAttribute('stroke-width', '4.5');
+  } else if (st.stage === 'body') {
+    document.getElementById('vNodeBody').setAttribute('fill', '#dcfce7');
+    document.getElementById('vNodeBody').setAttribute('stroke-width', '4.5');
+  } else if (st.stage === 'step') {
+    document.getElementById('vNodeStep').setAttribute('fill', '#ede9fe');
+    document.getElementById('vNodeStep').setAttribute('stroke-width', '4.5');
+    const curve = document.getElementById('vCurveBack');
+    curve.classList.add('arrow-active');
+    document.getElementById('vCurveBadge').setAttribute('fill', '#fee2e2');
+  } else if (st.stage === 'done') {
+    document.getElementById('vNodeDone').setAttribute('fill', '#fee2e2');
+    document.getElementById('vNodeDone').setAttribute('stroke-width', '4.5');
+    const exitEdge = document.getElementById('vEdgeExit');
+    exitEdge.setAttribute('stroke', '#dc2626');
+    exitEdge.setAttribute('stroke-width', '4');
+  }
+
+  document.getElementById('vTxtCheckSub').textContent = st.checkSub;
+  document.getElementById('memVal1').textContent = st.v1;
+  document.getElementById('memVal2').textContent = st.v2;
+  document.getElementById('memVal3').textContent = st.v3;
+
+  ['memBox1','memBox2','memBox3'].forEach(id => document.getElementById(id).classList.remove('flash'));
+  if (st.flash1) document.getElementById('memBox1').classList.add('flash');
+  if (st.flash2) document.getElementById('memBox2').classList.add('flash');
+  if (st.flash3) document.getElementById('memBox3').classList.add('flash');
+
+  document.getElementById('vizNarratorTag').textContent = st.tag;
+  document.getElementById('vizNarratorText').innerHTML = st.text;
+
+  // Rebuild trace rows up to vizPtr
+  const rows = [];
+  for (let k = 0; k <= vizPtr; k++) {
+    if (vizSteps[k].trace) {
+      const tr = vizSteps[k].trace;
+      rows.push(`<tr class="${tr.isEnd ? 'end' : 'hi'}">
+        <td>${tr.round}</td>
+        <td>${tr.c1}</td>
+        <td>${tr.chk}</td>
+        <td>${tr.c2}</td>
+        <td><b>${tr.c3}</b></td>
+      </tr>`);
+    }
+  }
+  const tbody = document.getElementById('vizTraceBody');
+  if (rows.length > 0) {
+    tbody.innerHTML = rows.join('');
+    tbody.parentElement.parentElement.scrollTop = tbody.parentElement.parentElement.scrollHeight;
+  }
+}
+
+resetViz();
+
+/* ================= 15 EASY QUESTIONS (RANDOMIZED OPTIONS, NEVER DEFAULTING TO A) ================= */
+const baseQuizData = [
+  {
+    tag: "Question 1 · Loop Execution Order",
+    q: "In a for loop, which part runs ONLY ONCE at the very beginning?",
+    code: "for (int i = 1; i <= 5; i++)",
+    opts: [
+      "The condition check (i <= 5)",
+      "The starting setup (int i = 1)",
+      "The step update (i++)",
+      "The curly braces body"
+    ],
+    ans: 1,
+    exp: "int i = 1 sets up the starting variable just once before the loop begins repeating."
+  },
+  {
+    tag: "Question 2 · Why a Loop Moves",
+    q: "After the loop body finishes one round, what does C++ do next?",
+    code: null,
+    opts: [
+      "It exits the program immediately",
+      "It runs the step update (like i++) and loops back to check the condition",
+      "It resets i back to 1",
+      "It skips the condition check"
+    ],
+    ans: 1,
+    exp: "After the body runs, C++ updates i (step) and follows the loop-back path to check the condition again."
+  },
+  {
+    tag: "Question 3 · When a Loop Stops",
+    q: "When does a for loop finally stop repeating?",
+    code: null,
+    opts: [
+      "After 100 rounds automatically",
+      "As soon as the condition becomes FALSE",
+      "When sum reaches 10",
+      "Right after the first round"
+    ],
+    ans: 1,
+    exp: "Before every round, C++ tests the condition. As soon as it evaluates to false, the loop exits."
+  },
+  {
+    tag: "Question 4 · What Is an Accumulator?",
+    q: "What is an accumulator variable in a loop?",
+    code: null,
+    opts: [
+      "A special header file in C++",
+      "A variable created before the loop that collects and updates our result each round",
+      "A keyword that stops a loop early",
+      "A variable that never changes"
+    ],
+    ans: 1,
+    exp: "Variables like sum, count, or bestMax accumulate (collect) values across loop rounds."
+  },
+  {
+    tag: "Question 5 · Running Sum Initial Value",
+    q: "What value should a running sum variable start at before a loop?",
+    code: "int sum = ___;\nfor (int i = 1; i <= 5; i++) sum += i;",
+    opts: ["1", "0", "-1", "5"],
+    ans: 1,
+    exp: "Adding 0 does not change a sum, so sum must always start empty at 0."
+  },
+  {
+    tag: "Question 6 · Running Product Initial Value",
+    q: "If you multiply numbers inside a loop (prod *= i), what must prod start at?",
+    code: "int prod = ___;\nfor (int i = 1; i <= 4; i++) prod *= i;",
+    opts: ["0", "1", "4", "-1"],
+    ans: 1,
+    exp: "If prod started at 0, 0 * i would stay 0 forever! Products always start at 1."
+  },
+  {
+    tag: "Question 7 · Tracing a Running Sum",
+    q: "What does this code print?",
+    code: "int sum = 0;\nfor (int i = 1; i <= 4; i++) {\n    sum += i;\n}\ncout << sum;",
+    opts: ["4", "6", "10", "15"],
+    ans: 2,
+    exp: "sum adds 1 + 2 + 3 + 4, which equals 10."
+  },
+  {
+    tag: "Question 8 · Accumulator Scope Mistake",
+    q: "What goes wrong if you write int sum = 0; INSIDE the loop body?",
+    code: "for (int i = 1; i <= 4; i++) {\n    int sum = 0;\n    sum += i;\n}",
+    opts: [
+      "It adds all numbers faster",
+      "sum resets back to 0 on every round and forgets previous rounds",
+      "It causes an infinite loop",
+      "Nothing goes wrong"
+    ],
+    ans: 1,
+    exp: "Declaring sum = 0 inside { } recreates it fresh on every round, wiping out earlier additions."
+  },
+  {
+    tag: "Question 9 · Conditional Counting",
+    q: "What does this loop print?",
+    code: "int cnt = 0;\nfor (int i = 1; i <= 6; i++) {\n    if (i % 2 == 0) cnt++;\n}\ncout << cnt;",
+    opts: ["6", "2", "3", "12"],
+    ans: 2,
+    exp: "Between 1 and 6, there are 3 even numbers (2, 4, and 6), so cnt becomes 3."
+  },
+  {
+    tag: "Question 10 · Count vs Sum",
+    q: "Inside a loop, what is the difference between count++ and sum += i?",
+    code: null,
+    opts: [
+      "They do the exact same thing",
+      "count++ adds 1 to tally items, while sum += i adds the value of i itself",
+      "count++ only works in while loops",
+      "sum += i subtracts i"
+    ],
+    ans: 1,
+    exp: "count++ counts how many times something happened (+1), whereas sum += i adds the actual number i."
+  },
+  {
+    tag: "Question 11 · Tracking Maximum",
+    q: "Suppose bestMax is currently 14, and the next number read is 29. What happens?",
+    code: "if (x > bestMax) {\n    bestMax = x;\n}",
+    opts: [
+      "bestMax stays 14",
+      "bestMax updates to 29",
+      "bestMax becomes 43 (14 + 29)",
+      "The loop stops"
+    ],
+    ans: 1,
+    exp: "Since 29 > 14 is true, bestMax replaces 14 with the new largest value, 29."
+  },
+  {
+    tag: "Question 12 · Safe Max Initialization",
+    q: "Why is starting bestMax = 0 risky when finding the largest of N input numbers?",
+    code: null,
+    opts: [
+      "0 is not allowed in C++",
+      "If all input numbers are negative (like -5, -9), 0 would wrongly beat all of them",
+      "It causes a syntax error",
+      "0 makes the loop run twice"
+    ],
+    ans: 1,
+    exp: "Because 0 is larger than every negative number, starting at 0 fails on all-negative inputs. Start with the 1st input instead!"
+  },
+  {
+    tag: "Question 13 · Extracting Last Digit",
+    q: "What is the result of 482 % 10 in C++?",
+    code: null,
+    opts: ["48", "2", "4", "8"],
+    ans: 1,
+    exp: "Modulo 10 (% 10) gives the remainder when divided by 10, which is always the rightmost digit (2)."
+  },
+  {
+    tag: "Question 14 · Dropping Last Digit",
+    q: "What is the result of 482 / 10 using integer division in C++?",
+    code: null,
+    opts: ["48.2", "2", "48", "82"],
+    ans: 2,
+    exp: "Integer division by 10 drops the decimal part, removing the rightmost digit and leaving 48."
+  },
+  {
+    tag: "Question 15 · Digit Sum Output",
+    q: "What is the sum of the digits of n = 351?",
+    code: null,
+    opts: ["8", "9", "351", "4"],
+    ans: 1,
+    exp: "Peeling each digit gives 1 + 5 + 3 = 9."
+  }
+];
+
+let quizData = [];
+let qIdx = 0;
+let userAnswers = [];
+
+function buildShuffledQuiz(){
+  quizData = baseQuizData.map(item => {
+    const paired = item.opts.map((text, idx) => ({text, isCorrect: idx === item.ans}));
+    for (let i = paired.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [paired[i], paired[j]] = [paired[j], paired[i]];
+    }
+    // Never default correct answer to slot A (index 0)
+    if (paired[0].isCorrect) {
+      const swapWith = 1 + Math.floor(Math.random() * 3);
+      [paired[0], paired[swapWith]] = [paired[swapWith], paired[0]];
+    }
+    return {
+      tag: item.tag,
+      q: item.q,
+      code: item.code,
+      opts: paired.map(p => p.text),
+      ans: paired.findIndex(p => p.isCorrect),
+      exp: item.exp
+    };
+  });
+  userAnswers = new Array(quizData.length).fill(null);
+  qIdx = 0;
+}
+
+const quizDotsEl = document.getElementById('quizDots');
+const quizTopicTag = document.getElementById('quizTopicTag');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizCode = document.getElementById('quizCode');
+const quizOptions = document.getElementById('quizOptions');
+const quizExplanation = document.getElementById('quizExplanation');
+const quizScorePill = document.getElementById('quizScorePill');
+const quizStatusText = document.getElementById('quizStatusText');
+
+function renderQuiz(){
+  const item = quizData[qIdx];
+  const score = userAnswers.reduce((acc, a, i) => acc + (a === quizData[i].ans ? 1 : 0), 0);
+  quizScorePill.textContent = `Score: ${score} / ${quizData.length}`;
+
+  quizDotsEl.innerHTML = '';
+  quizData.forEach((qd, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-dot' + (i === qIdx ? ' current' : '');
+    if (userAnswers[i] !== null) {
+      b.classList.add(userAnswers[i] === qd.ans ? 'correct' : 'wrong');
+    }
+    b.textContent = i + 1;
+    b.onclick = () => { qIdx = i; renderQuiz(); };
+    quizDotsEl.appendChild(b);
+  });
+
+  quizTopicTag.textContent = `${item.tag}  ·  Question ${qIdx + 1} of ${quizData.length}`;
+  quizQuestion.textContent = item.q;
+  if (item.code) {
+    quizCode.style.display = 'block';
+    quizCode.textContent = item.code;
+  } else {
+    quizCode.style.display = 'none';
+  }
+
+  quizOptions.innerHTML = '';
+  const chosen = userAnswers[qIdx];
+  item.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = String.fromCharCode(65 + idx) + '. ' + optText;
+    if (chosen !== null) {
+      btn.disabled = true;
+      if (idx === item.ans) btn.classList.add('opt-right');
+      else if (idx === chosen) btn.classList.add('opt-wrong');
+    } else {
+      btn.onclick = () => {
+        userAnswers[qIdx] = idx;
+        renderQuiz();
+      };
+    }
+    quizOptions.appendChild(btn);
+  });
+
+  if (chosen !== null) {
+    quizExplanation.classList.add('show');
+    const prefix = chosen === item.ans ? '✓ Correct! ' : '✕ Not quite. ';
+    quizExplanation.innerHTML = `<b>${prefix}</b>${item.exp}`;
+    quizStatusText.textContent = chosen === item.ans ? 'Great job!' : 'Check the explanation above';
+  } else {
+    quizExplanation.classList.remove('show');
+    quizStatusText.textContent = 'Pick an answer below';
+  }
+}
+
+document.getElementById('qPrevBtn').onclick = () => {
+  qIdx = (qIdx - 1 + quizData.length) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('qNextBtn').onclick = () => {
+  qIdx = (qIdx + 1) % quizData.length;
+  renderQuiz();
+};
+document.getElementById('resetQuizBtn').onclick = () => {
+  buildShuffledQuiz();
+  renderQuiz();
+};
+
+buildShuffledQuiz();
+renderQuiz();
+go(0);
+</script>
+</body>
+</html>
